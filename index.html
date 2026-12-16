@@ -533,18 +533,13 @@ button{cursor:pointer}
 </main>
 
 <script>
+const API_URL = 'https://crimson-mode-c1a3.furqangoraya195m.workers.dev/';
+
 const fields = [
-  ['qameez','قمیض'],
-  ['tera','تیرا'],
-  ['gala','گلا'],
-  ['collarBan','کالر / بین'],
-  ['lambai','لمبائی'],
-  ['chati','چھاتی'],
-  ['kamar','کمر'],
-  ['ghera','گھیرا'],
-  ['pockets','پاکٹس'],
-  ['shalwar','شلوار'],
-  ['paincha','پائنچہ']
+  ['qameez','قمیض'], ['tera','تیرا'], ['gala','گلا'],
+  ['collarBan','کالر / بین'], ['lambai','لمبائی'],
+  ['chati','چھاتی'], ['kamar','کمر'], ['ghera','گھیرا'],
+  ['pockets','پاکٹس'], ['shalwar','شلوار'], ['paincha','پائنچہ']
 ];
 
 let itemCount = 0;
@@ -552,6 +547,377 @@ let searchTimer = null;
 let latestPreviousValues = null;
 let selectedPendingId = null;
 let currentArrears = [];
+let lastSavedOrder = null;
+
+/* ---------- LOCAL DATABASE ---------- */
+
+const DB_NAME = 'KingsManOfflineDB';
+const DB_VERSION = 1;
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const request = indexedDB.open(DB_NAME,DB_VERSION);
+
+    request.onupgradeneeded = ()=>{
+      const db = request.result;
+      if(!db.objectStoreNames.contains('queue')){
+        db.createObjectStore('queue',{keyPath:'requestId'});
+      }
+      if(!db.objectStoreNames.contains('cache')){
+        db.createObjectStore('cache',{keyPath:'key'});
+      }
+    };
+
+    request.onsuccess = ()=>resolve(request.result);
+    request.onerror = ()=>reject(request.error);
+  });
+}
+
+async function dbPut(storeName,value){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(storeName,'readwrite');
+    tx.objectStore(storeName).put(value);
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
+
+async function dbGet(storeName,key){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const request = db.transaction(storeName,'readonly')
+      .objectStore(storeName).get(key);
+    request.onsuccess = ()=>resolve(request.result);
+    request.onerror = ()=>reject(request.error);
+  });
+}
+
+async function dbAll(storeName){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const request = db.transaction(storeName,'readonly')
+      .objectStore(storeName).getAll();
+    request.onsuccess = ()=>resolve(request.result || []);
+    request.onerror = ()=>reject(request.error);
+  });
+}
+
+async function dbDelete(storeName,key){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(storeName,'readwrite');
+    tx.objectStore(storeName).delete(key);
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
+
+function makeId(){
+  return 'KM-' + Date.now() + '-' +
+    Math.random().toString(36).slice(2,10);
+}
+
+/* ---------- CONNECTION STATUS ---------- */
+
+function updateConnectionStatus(message){
+  let el = document.getElementById('syncStatus');
+
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'syncStatus';
+    el.style.cssText =
+      'position:sticky;top:0;z-index:9999;padding:9px;text-align:center;font-weight:bold;background:#eee;color:#222;';
+    document.body.prepend(el);
+  }
+
+  el.textContent = message;
+}
+
+async function updateSyncStatus(){
+  const queue = await dbAll('queue');
+
+  if(!navigator.onLine){
+    updateConnectionStatus('OFFLINE — Your changes will be saved on this device.');
+  }else if(queue.length){
+    updateConnectionStatus('ONLINE — ' + queue.length + ' item(s) waiting to sync.');
+  }else{
+    updateConnectionStatus('ONLINE — All changes synced.');
+  }
+}
+
+/* ---------- API CONNECTION ---------- */
+
+function actionData(action,args){
+  switch(action){
+    case 'searchCustomer':
+      return {query:args[0]};
+    case 'getCustomerHistory':
+      return {customerId:args[0]};
+    case 'saveOrder':
+      return args[0] || {};
+    case 'getPendingOrders':
+      return {};
+    case 'getOrderDetails':
+      return {orderId:args[0]};
+    case 'changeOrderStatus':
+      return {orderId:args[0],status:args[1]};
+    case 'addPayment':
+      return {orderId:args[0],amount:args[1],note:args[2]};
+    case 'getSummary':
+      return {fromDate:args[0],toDate:args[1]};
+    default:
+      throw new Error('Unknown action: ' + action);
+  }
+}
+
+function isWriteAction(action){
+  return ['saveOrder','addPayment','changeOrderStatus'].includes(action);
+}
+
+function cacheKey(action,data){
+  return action + ':' + JSON.stringify(data);
+}
+
+async function apiRequest(action,data,requestId){
+  const body = {action,data};
+
+  if(requestId) body.requestId = requestId;
+
+  const response = await fetch(API_URL,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=UTF-8'},
+    body:JSON.stringify(body)
+  });
+
+  if(!response.ok){
+    throw new Error('Server error: ' + response.status);
+  }
+
+  const result = await response.json();
+
+  if(result && result.success === false){
+    throw new Error(result.error || 'Server rejected the request.');
+  }
+
+  return result;
+}
+
+async function saveCached(action,data,result){
+  await dbPut('cache',{
+    key:cacheKey(action,data),
+    value:result,
+    savedAt:Date.now()
+  });
+}
+
+async function getCached(action,data){
+  const item = await dbGet('cache',cacheKey(action,data));
+  return item ? item.value : null;
+}
+
+/* ---------- OFFLINE QUEUE ---------- */
+
+async function addToQueue(action,data){
+  const requestId = makeId();
+
+  await dbPut('queue',{
+    requestId,
+    action,
+    data,
+    createdAt:Date.now()
+  });
+
+  updateSyncStatus();
+
+  return requestId;
+}
+
+let syncing = false;
+
+async function syncQueue(){
+  if(syncing || !navigator.onLine) return;
+
+  syncing = true;
+
+  try{
+    const queue = (await dbAll('queue'))
+      .sort((a,b)=>a.createdAt-b.createdAt);
+
+    for(const item of queue){
+      try{
+        await apiRequest(item.action,item.data,item.requestId);
+        await dbDelete('queue',item.requestId);
+      }catch(error){
+        console.error('Sync stopped:',error);
+        break;
+      }
+    }
+  }finally{
+    syncing = false;
+    await updateSyncStatus();
+  }
+}
+
+window.addEventListener('online',syncQueue);
+window.addEventListener('offline',updateSyncStatus);
+
+/* ---------- GOOGLE SCRIPT COMPATIBILITY ---------- */
+/* This allows your existing functions to keep their structure. */
+
+function runAction(action,args,successHandler,failureHandler){
+  const data = actionData(action,args);
+
+  (async()=>{
+    try{
+      let result;
+
+      if(isWriteAction(action)){
+        const requestId = makeId();
+
+        if(!navigator.onLine){
+          await dbPut('queue',{
+            requestId,action,data,createdAt:Date.now()
+          });
+
+          result = queuedResult(action,data);
+        }else{
+          try{
+            result = await apiRequest(action,data,requestId);
+          }catch(error){
+            if(!navigator.onLine ||
+               error instanceof TypeError){
+              await dbPut('queue',{
+                requestId,action,data,createdAt:Date.now()
+              });
+              result = queuedResult(action,data);
+            }else{
+              throw error;
+            }
+          }
+        }
+      }else{
+        try{
+          result = await apiRequest(action,data);
+          await saveCached(action,data,result);
+        }catch(error){
+          if(!navigator.onLine || error instanceof TypeError){
+            result = await getCached(action,data);
+            if(result === null){
+              throw new Error('No saved offline data is available. Connect to the internet and try again.');
+            }
+          }else{
+            throw error;
+          }
+        }
+      }
+
+      if(successHandler) successHandler(result);
+      updateSyncStatus();
+
+      if(navigator.onLine) syncQueue();
+
+    }catch(error){
+      if(failureHandler) failureHandler(error);
+      else showError(error);
+    }
+  })();
+}
+
+function queuedResult(action,data){
+  if(action === 'saveOrder'){
+    return {
+      success:true,
+      queued:true,
+      orderId:'WAITING-FOR-SYNC',
+      customerName:data.name,
+      phone:data.phone,
+      total:Number(data.totalAmount || 0),
+      received:Number(data.receivedAmount || 0),
+      remaining:Number(data.totalAmount || 0) -
+        Number(data.receivedAmount || 0),
+      suits:(data.items || []).length,
+      deliveryDate:data.deliveryDate
+    };
+  }
+
+  if(action === 'addPayment'){
+    return {success:true,queued:true,remaining:null};
+  }
+
+  if(action === 'changeOrderStatus'){
+    return {
+      success:true,queued:true,
+      orderId:data.orderId,
+      status:data.status
+    };
+  }
+
+  return {success:true,queued:true};
+}
+
+window.google = window.google || {};
+window.google.script = window.google.script || {};
+
+window.google.script.run = new Proxy({},{
+  get(target,property){
+    if(property === 'withSuccessHandler'){
+      return handler=>new Proxy({
+        successHandler:handler,
+        failureHandler:null
+      },{
+        get(obj,key){
+          if(key === 'withSuccessHandler'){
+            return h=>new Proxy({
+              successHandler:h,
+              failureHandler:obj.failureHandler
+            },this);
+          }
+          if(key === 'withFailureHandler'){
+            return h=>new Proxy({
+              successHandler:obj.successHandler,
+              failureHandler:h
+            },this);
+          }
+          return (...args)=>runAction(
+            String(key),args,
+            obj.successHandler,obj.failureHandler
+          );
+        }
+      });
+    }
+
+    if(property === 'withFailureHandler'){
+      return handler=>new Proxy({
+        successHandler:null,
+        failureHandler:handler
+      },{
+        get(obj,key){
+          if(key === 'withSuccessHandler'){
+            return h=>new Proxy({
+              successHandler:h,
+              failureHandler:obj.failureHandler
+            },this);
+          }
+          if(key === 'withFailureHandler'){
+            return h=>new Proxy({
+              successHandler:obj.successHandler,
+              failureHandler:h
+            },this);
+          }
+          return (...args)=>runAction(
+            String(key),args,
+            obj.successHandler,obj.failureHandler
+          );
+        }
+      });
+    }
+
+    return (...args)=>runAction(String(property),args,null,null);
+  }
+});
+
+/* ---------- ORIGINAL KINGSMAN FUNCTIONS ---------- */
 
 function today(){
   const d = new Date();
@@ -574,11 +940,7 @@ function showTab(id,btn){
 
 function esc(s){
   return String(s ?? '').replace(/[&<>"']/g,c=>({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
 }
 
@@ -593,13 +955,12 @@ function addItem(prefill = {}){
     <div class="measure-field">
       <label>${f[1]}</label>
       <input type="number" inputmode="decimal" step="any"
-data-field="${f[0]}" value="${esc(prefill[f[0]] || '')}">
+        data-field="${f[0]}" value="${esc(prefill[f[0]] || '')}">
     </div>
   `).join('');
 
   box.innerHTML = `
     <h3>Suit ${id}</h3>
-
     <div class="measure-field">
       <label>Garment Type</label>
       <select class="garment">
@@ -609,13 +970,9 @@ data-field="${f[0]}" value="${esc(prefill[f[0]] || '')}">
         <option>Other</option>
       </select>
     </div>
-
     <h3>Measurements (Inches)</h3>
-
     ${measurementHTML}
-
     <h3>Additional Options</h3>
-
     <div class="option-row">
       <div class="option-item">
         <input type="checkbox" data-field="frontPocket"
@@ -633,7 +990,6 @@ data-field="${f[0]}" value="${esc(prefill[f[0]] || '')}">
           value="${esc(prefill.sidePocketQty ?? '')}">
       </div>
     </div>
-
     <div class="option-row">
       <div class="option-item">
         <input type="checkbox" data-field="collar"
@@ -646,7 +1002,6 @@ data-field="${f[0]}" value="${esc(prefill[f[0]] || '')}">
         <label>بین</label>
       </div>
     </div>
-
     <div class="option-row">
       <div class="option-item">
         <input type="checkbox" data-field="cuff"
@@ -659,13 +1014,11 @@ data-field="${f[0]}" value="${esc(prefill[f[0]] || '')}">
         <label>پلیٹ</label>
       </div>
     </div>
-
     <div class="measure-field">
       <label>Detail</label>
       <input type="text" data-field="detail" value="${esc(prefill.detail ?? '')}"
         placeholder="Enter additional details">
     </div>
-
     <div class="actions">
       <button class="btn red" onclick="removeItem(${id})">Remove Suit</button>
     </div>
@@ -680,21 +1033,16 @@ function removeItem(id){
 }
 
 function collectItems(){
- return [...document.querySelectorAll('#items .measure-card')].map(box=>{
+  return [...document.querySelectorAll('#items .measure-card')].map(box=>{
     const measurements = {};
-
     box.querySelectorAll('[data-field]').forEach(el=>{
       const key = el.dataset.field;
-
-      if(el.type === 'checkbox'){
-        measurements[key] = el.checked ? 'Yes' : 'No';
-      }else{
-        measurements[key] = el.value.trim();
-      }
+      measurements[key] = el.type === 'checkbox'
+        ? (el.checked ? 'Yes' : 'No')
+        : el.value.trim();
     });
-
     return {
-      garmentType: box.querySelector('.garment').value,
+      garmentType:box.querySelector('.garment').value,
       measurements
     };
   });
@@ -702,38 +1050,28 @@ function collectItems(){
 
 function usePreviousFromHistory(){
   if(!latestPreviousValues) return;
-
   let first = document.querySelector('.measure-card');
   if(!first){
     addItem();
     first = document.querySelector('.measure-card');
   }
-
   Object.keys(latestPreviousValues).forEach(k=>{
     const el = first.querySelector(`[data-field="${k}"]`);
     if(!el) return;
-
-    if(el.type === 'checkbox'){
-      el.checked = String(latestPreviousValues[k]) === 'Yes';
-    }else{
-      el.value = latestPreviousValues[k] ?? '';
-    }
+    if(el.type === 'checkbox') el.checked = String(latestPreviousValues[k]) === 'Yes';
+    else el.value = latestPreviousValues[k] ?? '';
   });
-
   alert('Previous measurements loaded into Suit 1.');
 }
 
 function searchNow(){
   clearTimeout(searchTimer);
-
   searchTimer = setTimeout(()=>{
     const q = document.getElementById('searchBox').value.trim();
-
     if(!q){
       document.getElementById('searchResults').innerHTML = 'Search an existing customer.';
       return;
     }
-
     google.script.run
       .withSuccessHandler(showSearchResults)
       .withFailureHandler(showError)
@@ -743,26 +1081,20 @@ function searchNow(){
 
 function showSearchResults(res){
   const el = document.getElementById('searchResults');
-
   if(!res.customers.length && !res.orders.length){
     el.innerHTML = '<span class="muted">No record found. You can enter a new customer.</span>';
     return;
   }
-
   el.innerHTML = res.customers.map(c=>`
     <div class="card">
-      <b>${esc(c.name)}</b><br>
-      ${esc(c.phone)}
+      <b>${esc(c.name)}</b><br>${esc(c.phone)}
       <div class="actions">
         <button class="btn gold" onclick="selectCustomer('${esc(c.id)}')">Select Customer</button>
       </div>
     </div>
-  `).join('') +
-  res.orders.map(o=>`
+  `).join('') + res.orders.map(o=>`
     <div class="card">
-      Order: <b>${esc(o.id)}</b> |
-      ${esc(o.status)} |
-      Balance Rs. ${o.remaining}
+      Order: <b>${esc(o.id)}</b> | ${esc(o.status)} | Balance Rs. ${o.remaining}
     </div>
   `).join('');
 }
@@ -772,28 +1104,20 @@ function selectCustomer(id){
     .withSuccessHandler(res=>{
       document.getElementById('customerName').value = res.customer.name;
       document.getElementById('customerPhone').value = res.customer.phone;
-
       const latest = res.measurements[0];
       latestPreviousValues = latest ? latest.values : null;
 
       let html = '<div class="result"><b>Previous Orders & Measurements</b>';
-
       if(res.orders.length){
         html += '<p>' + res.orders.map(o=>
           `${esc(o.id)} — ${esc(o.orderDate)} — ${esc(o.status)} — Balance Rs. ${o.remaining}`
         ).join('<br>') + '</p>';
-      }else{
-        html += '<p>No previous orders.</p>';
-      }
+      }else html += '<p>No previous orders.</p>';
 
       if(latest){
-        html += `
-          <p>Latest measurement date: ${esc(latest.date)}</p>
-          <button class="btn gold" onclick="usePreviousFromHistory()">Use Previous Measurement</button>
-        `;
-      }else{
-        html += '<p>No previous measurements found.</p>';
-      }
+        html += `<p>Latest measurement date: ${esc(latest.date)}</p>
+          <button class="btn gold" onclick="usePreviousFromHistory()">Use Previous Measurement</button>`;
+      }else html += '<p>No previous measurements found.</p>';
 
       html += '</div>';
       document.getElementById('historyBox').innerHTML = html;
@@ -801,18 +1125,19 @@ function selectCustomer(id){
     .withFailureHandler(showError)
     .getCustomerHistory(id);
 }
-function saveNewOrder() {
+
+function saveNewOrder(){
   const data = {
-    name: document.getElementById('customerName').value.trim(),
-    phone: document.getElementById('customerPhone').value.trim(),
-    orderDate: document.getElementById('orderDate').value,
-    deliveryDate: document.getElementById('deliveryDate').value,
-    totalAmount: document.getElementById('totalAmount').value,
-    receivedAmount: document.getElementById('receivedAmount').value,
-    items: collectItems()
+    name:document.getElementById('customerName').value.trim(),
+    phone:document.getElementById('customerPhone').value.trim(),
+    orderDate:document.getElementById('orderDate').value,
+    deliveryDate:document.getElementById('deliveryDate').value,
+    totalAmount:document.getElementById('totalAmount').value,
+    receivedAmount:document.getElementById('receivedAmount').value,
+    items:collectItems()
   };
 
-  if (!data.name || !data.deliveryDate || !data.items.length) {
+  if(!data.name || !data.deliveryDate || !data.items.length){
     alert('Customer name, delivery date and at least one suit are required.');
     return;
   }
@@ -822,42 +1147,42 @@ function saveNewOrder() {
   btn.textContent = 'Saving...';
 
   google.script.run
-    .withSuccessHandler(res => {
+    .withSuccessHandler(res=>{
       btn.disabled = false;
       btn.textContent = 'Save New Order';
 
-      if (!res || !res.orderId) {
-        alert('Order saved, but order details were not returned.');
+      if(!res || !res.orderId){
+        alert('Order details were not returned.');
         return;
       }
 
       lastSavedOrder = {
         ...res,
-        phone: res.phone || data.phone,
-        customerName: res.customerName || data.name,
-        deliveryDate: res.deliveryDate || data.deliveryDate,
-        suits: res.suits ?? data.items.length
+        phone:res.phone || data.phone,
+        customerName:res.customerName || data.name,
+        deliveryDate:res.deliveryDate || data.deliveryDate,
+        suits:res.suits ?? data.items.length
       };
+
+      const message = res.queued
+        ? '<b>Order saved on this device. It is waiting for internet sync.</b>'
+        : '<b>Order Saved Successfully</b>';
 
       document.getElementById('saveMessage').innerHTML = `
         <div class="result">
-          <b>Order Saved Successfully</b><br>
+          ${message}<br>
           Order No: ${esc(lastSavedOrder.orderId)}<br>
           Total: Rs. ${lastSavedOrder.total}<br>
           Received: Rs. ${lastSavedOrder.received}<br>
           Remaining: Rs. ${lastSavedOrder.remaining}
-
-          <div class="actions">
-            <button class="btn green" onclick="sendSavedOrderWhatsApp()">
-              WhatsApp Order Message
-            </button>
-          </div>
-        </div>
-      `;
-
-      loadPending();
+          ${res.queued ? '' : `
+            <div class="actions">
+              <button class="btn green" onclick="sendSavedOrderWhatsApp()">WhatsApp Order Message</button>
+            </div>`}
+        </div>`;
+      if(!res.queued) loadPending();
     })
-    .withFailureHandler(err => {
+    .withFailureHandler(err=>{
       btn.disabled = false;
       btn.textContent = 'Save New Order';
       showError(err);
@@ -865,55 +1190,40 @@ function saveNewOrder() {
     .saveOrder(data);
 }
 
-function sendSavedOrderWhatsApp() {
-  if (!lastSavedOrder) {
+function sendSavedOrderWhatsApp(){
+  if(!lastSavedOrder){
     alert('Order details not found. Please save the order again.');
     return;
   }
-
   const r = lastSavedOrder;
-
-  if (!r.phone) {
+  if(r.queued || r.orderId === 'WAITING-FOR-SYNC'){
+    alert('This order has not synced yet. WhatsApp message will be available after syncing.');
+    return;
+  }
+  if(!r.phone){
     alert('Customer phone number is missing.');
     return;
   }
-
-  const p = String(r.phone).replace(/\D/g, '');
+  const p = String(r.phone).replace(/\D/g,'');
   let number = p;
-
-  if (number.startsWith('0')) {
-    number = '92' + number.substring(1);
-  } else if (number.length === 10 && number.startsWith('3')) {
-    number = '92' + number;
-  }
-
-  if (!number.startsWith('92') || number.length !== 12) {
+  if(number.startsWith('0')) number = '92' + number.substring(1);
+  else if(number.length === 10 && number.startsWith('3')) number = '92' + number;
+  if(!number.startsWith('92') || number.length !== 12){
     alert('Invalid mobile number: ' + r.phone);
     return;
   }
-
   const message =
     `Dear ${r.customerName}, your order has been received at KingsMan Tailor Shop.\n` +
-    `Order No: ${r.orderId}\n` +
-    `Suits: ${r.suits}\n` +
-    `Total: Rs. ${r.total}\n` +
-    `Received: Rs. ${r.received}\n` +
-    `Balance: Rs. ${r.remaining}\n` +
-    `Delivery: ${r.deliveryDate}\n` +
-    `Thank you.`;
-
-  const url = 'https://wa.me/' + number + '?text=' +
-    encodeURIComponent(message);
-
-  const newTab = window.open(url, '_blank');
-
-  if (!newTab) {
-    alert('WhatsApp popup blocked. Please allow pop-ups.');
-  }
+    `Order No: ${r.orderId}\nSuits: ${r.suits}\nTotal: Rs. ${r.total}\n` +
+    `Received: Rs. ${r.received}\nBalance: Rs. ${r.remaining}\n` +
+    `Delivery: ${r.deliveryDate}\nThank you.`;
+  const newTab = window.open('https://wa.me/' + number + '?text=' +
+    encodeURIComponent(message),'_blank');
+  if(!newTab) alert('WhatsApp popup blocked. Please allow pop-ups.');
 }
+
 function loadPending(){
   document.getElementById('pendingList').innerHTML = 'Loading orders...';
-
   google.script.run
     .withSuccessHandler(list=>{
       if(!list.length){
@@ -921,7 +1231,6 @@ function loadPending(){
         document.getElementById('pendingDetails').innerHTML = '';
         return;
       }
-
       document.getElementById('pendingList').innerHTML = list.map(o=>`
         <div class="order-chip ${selectedPendingId===o.id?'selected':''}"
           onclick="selectPendingOrder('${esc(o.id)}')">
@@ -931,9 +1240,7 @@ function loadPending(){
           <span class="chip-line">Delivery Date: ${esc(o.deliveryDate)}</span>
           <span class="chip-status">${esc(o.status)}</span>
           <span class="chip-balance">Balance: Rs. ${o.remaining}</span>
-        </div>
-      `).join('');
-
+        </div>`).join('');
       if(selectedPendingId && list.some(o=>o.id===selectedPendingId)){
         selectPendingOrder(selectedPendingId);
       }else{
@@ -947,7 +1254,6 @@ function loadPending(){
 
 function selectPendingOrder(id){
   selectedPendingId = id;
-
   google.script.run
     .withSuccessHandler(showPendingDetails)
     .withFailureHandler(showError)
@@ -956,73 +1262,38 @@ function selectPendingOrder(id){
 
 function measurementRows(m){
   const labels = [
-    ['qameez','قمیض'],
-    ['tera','تیرا'],
-    ['gala','گلا'],
-    ['collarBan','کالر / بین'],
-    ['lambai','لمبائی'],
-    ['chati','چھاتی'],
-    ['kamar','کمر'],
-    ['ghera','گھیرا'],
-    ['pockets','پاکٹس'],
-    ['shalwar','شلوار'],
-    ['paincha','پائنچہ']
+    ['qameez','قمیض'],['tera','تیرا'],['gala','گلا'],
+    ['collarBan','کالر / بین'],['lambai','لمبائی'],
+    ['chati','چھاتی'],['kamar','کمر'],['ghera','گھیرا'],
+    ['pockets','پاکٹس'],['shalwar','شلوار'],['paincha','پائنچہ']
   ];
-
   let html = labels.map(([key,label])=>`
-    <div class="detail-measure">
-      <span>${label}</span>
-      <b>${esc(m[key] ?? '')}</b>
-    </div>
+    <div class="detail-measure"><span>${label}</span><b>${esc(m[key] ?? '')}</b></div>
   `).join('');
-
   const options = [
-    ['frontPocket','فرنٹ پاکٹ'],
-    ['shalwarPocket','شلوار پاکٹ'],
-    ['sidePocketQty','سائیڈ پاکٹ تعداد'],
-    ['collar','کالر'],
-    ['ban','بین'],
-    ['cuff','کف'],
-    ['plate','پلیٹ']
+    ['frontPocket','فرنٹ پاکٹ'],['shalwarPocket','شلوار پاکٹ'],
+    ['sidePocketQty','سائیڈ پاکٹ تعداد'],['collar','کالر'],
+    ['ban','بین'],['cuff','کف'],['plate','پلیٹ']
   ];
-
   options.forEach(([key,label])=>{
     const value = String(m[key] ?? '').trim();
-
     if(key === 'sidePocketQty'){
       if(value !== '' && Number(value) > 0){
-        html += `
-          <div class="detail-measure">
-            <span>${label}</span>
-            <b>${esc(value)}</b>
-          </div>
-        `;
+        html += `<div class="detail-measure"><span>${label}</span><b>${esc(value)}</b></div>`;
       }
     }else if(value === 'Yes'){
-      html += `
-        <div class="detail-measure">
-          <span>${label}</span>
-          <b>✓</b>
-        </div>
-      `;
+      html += `<div class="detail-measure"><span>${label}</span><b>✓</b></div>`;
     }
   });
-
   if(String(m.detail ?? '').trim() !== ''){
-    html += `
-      <div class="detail-measure">
-        <span>Detail</span>
-        <b>${esc(m.detail)}</b>
-      </div>
-    `;
+    html += `<div class="detail-measure"><span>Detail</span><b>${esc(m.detail)}</b></div>`;
   }
-
   return html;
 }
+
 function showPendingDetails(res){
   const o = res.order;
   const c = res.customer;
-
   let html = `
     <div class="card">
       <h2>Order Details</h2>
@@ -1036,49 +1307,32 @@ function showPendingDetails(res){
       <b>Received:</b> Rs. ${o.received}<br>
       <b>Balance:</b> Rs. ${o.remaining}<br>
       <b>Status:</b> ${esc(o.status)}
-    </div>
-  `;
-
+    </div>`;
   res.items.forEach((item,index)=>{
-    html += `
-      <div class="measure-card">
-        <h3>Suit ${index+1} — ${esc(item.garmentType)}</h3>
-        ${measurementRows(item.measurements)}
-      </div>
-    `;
+    html += `<div class="measure-card"><h3>Suit ${index+1} — ${esc(item.garmentType)}</h3>
+      ${measurementRows(item.measurements)}</div>`;
   });
-
   html += `
     <div class="actions">
       <button class="btn gold" onclick="setStatus('${esc(o.id)}','Ready')">Mark Ready</button>
       <button class="btn green" onclick="setStatus('${esc(o.id)}','Delivered')">Delivered</button>
       <button class="btn" onclick="takePayment('${esc(o.id)}')">Receive Payment</button>
       <button class="btn" onclick="sendWhatsApp(
-        ${JSON.stringify(c.phone)},
-        ${JSON.stringify(o.id)},
-        ${JSON.stringify(c.name)},
-        ${o.suits},
-        ${o.total},
-        ${o.received},
-        ${o.remaining},
-        ${JSON.stringify(o.deliveryDate)},
-        'ready'
-      )">WhatsApp Ready Message</button>
-    </div>
-  `;
-
+        ${JSON.stringify(c.phone)},${JSON.stringify(o.id)},${JSON.stringify(c.name)},
+        ${o.suits},${o.total},${o.received},${o.remaining},
+        ${JSON.stringify(o.deliveryDate)},'ready')">WhatsApp Ready Message</button>
+    </div>`;
   document.getElementById('pendingDetails').innerHTML = html;
 }
 
 function setStatus(id,status){
   google.script.run
     .withSuccessHandler(res=>{
-      if(status === 'Ready'){
-        sendWhatsApp(
-          res.phone,res.orderId,res.name,
-          res.suits,0,0,res.remaining,
-          res.deliveryDate,'ready'
-        );
+      if(res.queued){
+        alert('Status change saved on this device. It will sync when internet returns.');
+      }else if(status === 'Ready'){
+        sendWhatsApp(res.phone,res.orderId,res.name,
+          res.suits,0,0,res.remaining,res.deliveryDate,'ready');
       }
       selectedPendingId = id;
       loadPending();
@@ -1090,23 +1344,21 @@ function setStatus(id,status){
 function takePayment(id){
   const amount = prompt('Payment received (Rs.):');
   if(amount === null) return;
-
-  const note = '';
-
   google.script.run
     .withSuccessHandler(res=>{
-      alert('Payment saved. Remaining balance: Rs. ' + res.remaining);
+      alert(res.queued
+        ? 'Payment saved on this device. It will sync when internet returns.'
+        : 'Payment saved. Remaining balance: Rs. ' + res.remaining);
       selectedPendingId = id;
       loadPending();
     })
     .withFailureHandler(showError)
-    .addPayment(id,amount,note);
+    .addPayment(id,amount,'');
 }
 
 function loadSummary(){
   const f = document.getElementById('fromDate').value;
   const t = document.getElementById('toDate').value;
-
   if(!f || !t){
     alert('Select From and To dates.');
     return;
@@ -1115,8 +1367,8 @@ function loadSummary(){
     alert('From Date cannot be after To Date.');
     return;
   }
-
-  document.getElementById('summaryResult').innerHTML = '<p class="muted">Loading summary...</p>';
+  document.getElementById('summaryResult').innerHTML =
+    '<p class="muted">Loading summary...</p>';
 
   google.script.run
     .withSuccessHandler(s=>{
@@ -1139,8 +1391,7 @@ function loadSummary(){
             <b>Rs. ${s.arrearsTotal || 0}</b>
           </div>
           <div id="arrearsList"></div>
-        </div>
-      `;
+        </div>`;
       filterArrears();
     })
     .withFailureHandler(showError)
@@ -1151,10 +1402,8 @@ function filterArrears(){
   const box = document.getElementById('arrearsSearch');
   const list = document.getElementById('arrearsList');
   if(!list) return;
-
   const query = String(box ? box.value : '').trim().toLowerCase();
   const digits = query.replace(/\D/g,'');
-
   const filtered = currentArrears.filter(a=>{
     const name = String(a.name || '').toLowerCase();
     const phone = String(a.phone || '').toLowerCase();
@@ -1162,12 +1411,10 @@ function filterArrears(){
     return !query || name.includes(query) || phone.includes(query) ||
       (digits && phoneDigits.includes(digits));
   });
-
   if(!filtered.length){
     list.innerHTML = '<p class="muted">No delivered order with pending payment found.</p>';
     return;
   }
-
   list.innerHTML = filtered.map((a,index)=>`
     <div class="arrears-card">
       <b>${esc(a.name)}</b>
@@ -1183,19 +1430,16 @@ function filterArrears(){
         </div>
         <button class="btn green" onclick="receiveArrearsPayment('${esc(a.orderId)}','arrearsPay${index}')">Receive Payment</button>
       </div>
-    </div>
-  `).join('');
+    </div>`).join('');
 }
 
 function receiveArrearsPayment(orderId,inputId){
   const input = document.getElementById(inputId);
   const amount = Number(input ? input.value : 0);
-
   if(!Number.isFinite(amount) || amount <= 0){
     alert('Please enter a valid payment amount.');
     return;
   }
-
   const record = currentArrears.find(a=>a.orderId === orderId);
   if(!record){
     alert('Payment record not found. Please load Summary again.');
@@ -1205,10 +1449,12 @@ function receiveArrearsPayment(orderId,inputId){
     alert('Payment cannot be greater than pending balance Rs. ' + record.pending);
     return;
   }
-
   google.script.run
     .withSuccessHandler(res=>{
-      alert('Payment saved successfully. Remaining balance: Rs. ' + res.remaining + '.\nPress Show Summary to refresh the list.');
+      alert(res.queued
+        ? 'Payment saved on this device. It will sync when internet returns.'
+        : 'Payment saved successfully. Remaining balance: Rs. ' + res.remaining +
+          '. Press Show Summary to refresh the list.');
       if(input) input.value = '';
     })
     .withFailureHandler(showError)
@@ -1218,6 +1464,30 @@ function receiveArrearsPayment(orderId,inputId){
 function showError(e){
   alert(e && e.message ? e.message : e);
 }
+
+/* WhatsApp helper retained for your existing HTML. */
+function sendWhatsApp(phone,orderId,name,suits,total,received,remaining,deliveryDate,type){
+  const p = String(phone || '').replace(/\D/g,'');
+  let number = p;
+  if(number.startsWith('0')) number = '92' + number.substring(1);
+  else if(number.length === 10 && number.startsWith('3')) number = '92' + number;
+  if(!number.startsWith('92') || number.length !== 12){
+    alert('Invalid mobile number: ' + phone);
+    return;
+  }
+  const message =
+    `Dear ${name}, your order at KingsMan Tailor Shop is ${type === 'ready' ? 'ready' : 'updated'}.\n` +
+    `Order No: ${orderId}\nSuits: ${suits}\nDelivery: ${deliveryDate}\n` +
+    `Balance: Rs. ${remaining}\nThank you.`;
+  window.open('https://wa.me/' + number + '?text=' +
+    encodeURIComponent(message),'_blank');
+}
+
+/* Start offline database and automatic syncing. */
+openDB().then(()=>{
+  updateSyncStatus();
+  if(navigator.onLine) syncQueue();
+}).catch(showError);
 </script>
 
 </body>
