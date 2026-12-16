@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base target="_top">
+
+<style>
+:root{
+  --gold:#d6ad55;
+  --black:#171717;
+  --bg:#f2f2f2;
+  --green:#18794e;
+  --red:#a52a2a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:Arial,sans-serif;
+  color:#222;
+  font-size:16px;
+}
+header{
+  background:var(--black);
+  color:white;
+  padding:17px;
+  text-align:center;
+  border-bottom:4px solid var(--gold);
+}
+header h1{
+  margin:0;
+  color:var(--gold);
+  font-size:29px;
+  letter-spacing:2px;
+}
+header div{font-size:13px;margin-top:5px}
+nav{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:10px;
+  background:#292929;
+}
+nav button{
+  white-space:nowrap;
+  padding:12px 17px;
+  border:0;
+  border-radius:7px;
+  background:#444;
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+}
+nav button.active{background:var(--gold);color:#171717}
+main{max-width:1200px;margin:auto;padding:12px}
+.panel{
+  display:none;
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 2px 9px #0001;
+  margin-bottom:15px;
+}
+.panel.active{display:block}
+h2{
+  font-size:21px;
+  margin:0 0 15px;
+  padding-bottom:9px;
+  border-bottom:2px solid var(--gold);
+}
+h3{font-size:17px;color:#72551c;margin:14px 0 9px}
+label{
+  display:block;
+  font-size:15px;
+  font-weight:bold;
+  margin-bottom:5px;
+}
+input,select{
+  width:100%;
+  padding:12px;
+  border:1px solid #bbb;
+  border-radius:7px;
+  font-size:17px;
+  background:white;
+  min-height:44px;
+}
+button{cursor:pointer}
+.btn{
+  padding:12px 15px;
+  border:0;
+  border-radius:8px;
+  background:var(--black);
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+}
+.gold{background:var(--gold);color:#171717}
+.green{background:var(--green);color:white}
+.red{background:var(--red);color:white}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.card{
+  border:1px solid #ddd;
+  border-radius:9px;
+  padding:12px;
+  margin:8px 0;
+  background:white;
+}
+.result{
+  background:#fff8e8;
+  border:1px solid #ead8a8;
+  padding:11px;
+  border-radius:8px;
+  margin-top:10px;
+}
+.muted{color:#666;font-size:14px}
+.form-column{
+  width:50%;
+  margin-right:auto;
+  margin-left:0;
+}
+.field{margin-bottom:11px}
+.measure-card{
+  border:1px solid #d9c48f;
+  border-radius:10px;
+  padding:12px;
+  margin:12px 0;
+  background:#fffdf8;
+}
+.measure-field{margin-bottom:9px}
+.measure-field label{
+  font-size:17px;
+  direction:rtl;
+  text-align:right;
+}
+.measure-field input,
+.measure-field select{
+  text-align:left;
+}
+.choice{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  min-height:44px;
+}
+.choice input{
+  width:22px;
+  height:22px;
+  min-height:22px;
+}
+.choice label{
+  margin:0;
+  font-size:17px;
+  direction:rtl;
+  text-align:right;
+}
+.option-row{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 18px;
+  margin:9px 0;
+  padding:9px;
+  border:1px solid #e4d7b5;
+  border-radius:8px;
+  background:#fff;
+}
+.option-item{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-height:40px;
+}
+.option-item input[type="checkbox"]{
+  width:22px;
+  height:22px;
+  min-height:22px;
+  margin:0;
+}
+.option-item label{
+  margin:0;
+  font-size:16px;
+  direction:rtl;
+  text-align:right;
+}
+.option-item.side-count{
+  flex:1 1 125px;
+  min-width:125px;
+}
+.option-item.side-count label{white-space:nowrap}
+.option-item.side-count input{
+  width:75px;
+  min-height:40px;
+  padding:7px;
+}
+
+/* KINGSMAN BUSINESS STYLE - PENDING ORDERS */
+
+#pendingList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  padding: 8px 0 15px;
+  overflow: visible;
+}
+
+#pendingList .order-chip {
+  width: 100%;
+  min-width: 0;
+  padding: 15px;
+  border: 2px solid #d6ad55;
+  border-radius: 10px;
+  background: #252525;
+  color: white;
+  text-align: left;
+  line-height: 1.6;
+  box-shadow: 0 3px 9px #0002;
+}
+
+#pendingList .order-chip.selected {
+  background: #3a321f;
+  border: 3px solid #d6ad55;
+  box-shadow: 0 3px 12px #d6ad5550;
+}
+
+#pendingList .order-chip b {
+  display: block;
+  color: #d6ad55;
+  font-size: 20px;
+  margin-bottom: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #66552e;
+}
+
+#pendingList .chip-line {
+  display: block;
+  color: #f2f2f2;
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 2px 0;
+}
+
+#pendingList .chip-status {
+  display: inline-block;
+  margin-top: 9px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: #d6ad55;
+  color: #171717;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#pendingList .chip-balance {
+  display: block;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #66552e;
+  color: #ffd27a;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+@media(max-width:480px) {
+  #pendingList {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  #pendingList .order-chip {
+    padding: 13px;
+  }
+
+  #pendingList .chip-line {
+    font-size: 17px;
+  }
+}
+
+.detail-measure{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  border-bottom:1px solid #eee;
+  padding:7px 3px;
+  font-size:15px;
+}
+.detail-measure span:first-child{
+  direction:rtl;
+  text-align:right;
+  font-weight:bold;
+}
+.statgrid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:15px 0 22px;
+}
+.arrears-section{margin-top:18px}
+.arrears-card{border:1px solid #e0c98f;border-radius:10px;padding:13px;margin:10px 0;background:#fffdf7}
+.arrears-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #eee;font-size:14px}
+.arrears-row strong{text-align:right;overflow-wrap:anywhere}
+.arrears-amount{margin-top:10px;color:#a52a2a;font-weight:bold;font-size:17px}
+.arrears-payment{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:12px}
+.arrears-payment .field{margin:0}
+.arrears-payment button{min-height:44px}
+@media(max-width:480px){
+  .arrears-payment{grid-template-columns:1fr}
+  .arrears-payment button{width:100%}
+}
+.stat{
+  background:#252525;
+  color:white;
+  padding:14px;
+  border-radius:9px;
+}
+.stat b{
+  display:block;
+  color:var(--gold);
+  font-size:22px;
+  margin-top:6px;
+}
+@media(max-width:700px){
+  main{padding:8px}
+  .panel{padding:11px}
+  .form-column{width:100%}
+  header h1{font-size:25px}
+  input,select{font-size:17px}
+}
+/* PENDING DETAILS - WHITE THEME + DOUBLE SIZE */
+
+#pendingDetails .measure-card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  background: #252525;
+  border: 2px solid white;
+  border-radius: 14px;
+  padding: 18px;
+}
+
+#pendingDetails .measure-card h3 {
+  grid-column: 1 / -1;
+  background: white;
+  color: black;
+  padding: 16px;
+  border-radius: 8px;
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+#pendingDetails .measure-card .detail-measure {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 110px;
+  padding: 14px 5px;
+  border: 1px solid white;
+  border-radius: 9px;
+  background: #303030;
+  font-size: 20px;
+}
+
+#pendingDetails .measure-card .detail-measure span:first-child {
+  color: white;
+  direction: rtl;
+  text-align: center;
+  font-weight: bold;
+  font-size: 19px;
+}
+
+#pendingDetails .measure-card .detail-measure b {
+  color: white;
+  font-size: 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media(max-width:480px) {
+  #pendingDetails .measure-card {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+  }
+
+  #pendingDetails .measure-card .detail-measure {
+    min-height: 95px;
+    padding: 10px 3px;
+    font-size: 18px;
+  }
+
+  #pendingDetails .measure-card .detail-measure span:first-child {
+    font-size: 17px;
+  }
+
+  #pendingDetails .measure-card .detail-measure b {
+    font-size: 21px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>KINGSMAN</h1>
+  <div>MANAGEMENT SYSTEM</div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('new',this)">New Order</button>
+  <button onclick="showTab('pending',this)">Pending Orders</button>
+  <button onclick="showTab('summary',this)">Summary</button>
+</nav>
+
+<main>
+
+<!-- NEW ORDER -->
+<section id="new" class="panel active">
+
+<h2>Customer Search</h2>
+
+<div class="form-column">
+  <div class="field">
+    <label>Order Number / Customer Name / Mobile</label>
+    <input id="searchBox" oninput="searchNow()">
+  </div>
+  <div id="searchResults" class="muted">Search an existing customer.</div>
+  <div id="historyBox"></div>
+
+  <h2 style="margin-top:20px">New Order</h2>
+
+  <div class="field">
+    <label>Customer Name *</label>
+    <input id="customerName">
+  </div>
+
+  <div class="field">
+    <label>Mobile Number</label>
+    <input id="customerPhone" inputmode="tel">
+  </div>
+
+  <div class="field">
+    <label>Order Date</label>
+    <input id="orderDate" type="date">
+  </div>
+
+  <div class="field">
+    <label>Delivery Date *</label>
+    <input id="deliveryDate" type="date">
+  </div>
+
+  <div id="items"></div>
+
+  <div class="actions">
+    <button class="btn gold" onclick="addItem()">+ Add Another Suit</button>
+  </div>
+
+  <h3>Payment Details</h3>
+
+  <div class="field">
+    <label>Total Payment (Rs.)</label>
+    <input id="totalAmount" type="number" min="0" value="0">
+  </div>
+
+  <div class="field">
+    <label>Received Payment (Rs.)</label>
+    <input id="receivedAmount" type="number" min="0" value="0">
+  </div>
+
+  <div class="actions">
+    <button class="btn green" id="saveOrderBtn" onclick="saveNewOrder()">Save New Order</button>
+  </div>
+
+  <div id="saveMessage"></div>
+</div>
+</section>
+
+<!-- PENDING ORDERS -->
+<section id="pending" class="panel">
+  <h2>Pending / Ready Orders</h2>
+
+  <div class="actions">
+    <button class="btn gold" onclick="loadPending()">Refresh Orders</button>
+  </div>
+
+  <h3>Customer Orders</h3>
+  <div id="pendingList" class="horizontal-list"></div>
+
+  <div id="pendingDetails">
+    <p class="muted">Select a customer order to view its details and measurements.</p>
+  </div>
+</section>
+
+<!-- SUMMARY -->
+<section id="summary" class="panel">
+  <h2>Business Summary</h2>
+
+  <div class="form-column">
+    <div class="field">
+      <label>From Date</label>
+      <input id="fromDate" type="date">
+    </div>
+
+    <div class="field">
+      <label>To Date</label>
+      <input id="toDate" type="date">
+    </div>
+
+    <div class="actions">
+      <button class="btn gold" onclick="loadSummary()">Show Summary</button>
+    </div>
+  </div>
+
+  <h3>Search Delivered Orders with Pending Payment</h3>
+  <div class="field">
+    <label>Search by Customer Name or Contact Number</label>
+    <input id="arrearsSearch" type="search" placeholder="Enter customer name or mobile number" oninput="filterArrears()">
+  </div>
+  <div id="summaryResult"></div>
+  <p class="muted">
+    Delivered suits are counted by delivery date.
+    Payments are counted by actual payment date.
+    Arrears lists delivered orders that still have an unpaid balance.
+    After receiving a payment, press Show Summary again to refresh the balance.
+  </p>
+</section>
+
+</main>
+
+<script>
+const fields = [
+  ['qameez','قمیض'],
+  ['tera','تیرا'],
+  ['gala','گلا'],
+  ['collarBan','کالر / بین'],
+  ['lambai','لمبائی'],
+  ['chati','چھاتی'],
+  ['kamar','کمر'],
+  ['ghera','گھیرا'],
+  ['pockets','پاکٹس'],
+  ['shalwar','شلوار'],
+  ['paincha','پائنچہ']
+];
+
+let itemCount = 0;
+let searchTimer = null;
+let latestPreviousValues = null;
+let selectedPendingId = null;
+let currentArrears = [];
+
+function today(){
+  const d = new Date();
+  const local = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+  return local.toISOString().slice(0,10);
+}
+
+document.getElementById('orderDate').value = today();
+addItem();
+
+function showTab(id,btn){
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+
+  if(id==='pending') loadPending();
+}
+
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+function addItem(prefill = {}){
+  itemCount++;
+  const id = itemCount;
+  const box = document.createElement('div');
+  box.className = 'measure-card';
+  box.id = 'item' + id;
+
+  let measurementHTML = fields.map(f=>`
+    <div class="measure-field">
+      <label>${f[1]}</label>
+      <input type="number" inputmode="decimal" step="any"
+data-field="${f[0]}" value="${esc(prefill[f[0]] || '')}">
+    </div>
+  `).join('');
+
+  box.innerHTML = `
+    <h3>Suit ${id}</h3>
+
+    <div class="measure-field">
+      <label>Garment Type</label>
+      <select class="garment">
+        <option>Shalwar Qameez</option>
+        <option>Waistcoat</option>
+        <option>Pant Shirt</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <h3>Measurements (Inches)</h3>
+
+    ${measurementHTML}
+
+    <h3>Additional Options</h3>
+
+    <div class="option-row">
+      <div class="option-item">
+        <input type="checkbox" data-field="frontPocket"
+          ${String(prefill.frontPocket || 'No') === 'Yes' ? 'checked' : ''}>
+        <label>فرنٹ پاکٹ</label>
+      </div>
+      <div class="option-item">
+        <input type="checkbox" data-field="shalwarPocket"
+          ${String(prefill.shalwarPocket || 'No') === 'Yes' ? 'checked' : ''}>
+        <label>شلوار پاکٹ</label>
+      </div>
+      <div class="option-item side-count">
+        <label>سائیڈ پاکٹ تعداد</label>
+        <input type="number" min="0" step="1" data-field="sidePocketQty"
+          value="${esc(prefill.sidePocketQty ?? '')}">
+      </div>
+    </div>
+
+    <div class="option-row">
+      <div class="option-item">
+        <input type="checkbox" data-field="collar"
+          ${String(prefill.collar || 'No') === 'Yes' ? 'checked' : ''}>
+        <label>کالر</label>
+      </div>
+      <div class="option-item">
+        <input type="checkbox" data-field="ban"
+          ${String(prefill.ban || 'No') === 'Yes' ? 'checked' : ''}>
+        <label>بین</label>
+      </div>
+    </div>
+
+    <div class="option-row">
+      <div class="option-item">
+        <input type="checkbox" data-field="cuff"
+          ${String(prefill.cuff || 'No') === 'Yes' ? 'checked' : ''}>
+        <label>کف</label>
+      </div>
+      <div class="option-item">
+        <input type="checkbox" data-field="plate"
+          ${String(prefill.plate || 'No') === 'Yes' ? 'checked' : ''}>
+        <label>پلیٹ</label>
+      </div>
+    </div>
+
+    <div class="measure-field">
+      <label>Detail</label>
+      <input type="text" data-field="detail" value="${esc(prefill.detail ?? '')}"
+        placeholder="Enter additional details">
+    </div>
+
+    <div class="actions">
+      <button class="btn red" onclick="removeItem(${id})">Remove Suit</button>
+    </div>
+  `;
+
+  document.getElementById('items').appendChild(box);
+}
+
+function removeItem(id){
+  const box = document.getElementById('item'+id);
+  if(box) box.remove();
+}
+
+function collectItems(){
+ return [...document.querySelectorAll('#items .measure-card')].map(box=>{
+    const measurements = {};
+
+    box.querySelectorAll('[data-field]').forEach(el=>{
+      const key = el.dataset.field;
+
+      if(el.type === 'checkbox'){
+        measurements[key] = el.checked ? 'Yes' : 'No';
+      }else{
+        measurements[key] = el.value.trim();
+      }
+    });
+
+    return {
+      garmentType: box.querySelector('.garment').value,
+      measurements
+    };
+  });
+}
+
+function usePreviousFromHistory(){
+  if(!latestPreviousValues) return;
+
+  let first = document.querySelector('.measure-card');
+  if(!first){
+    addItem();
+    first = document.querySelector('.measure-card');
+  }
+
+  Object.keys(latestPreviousValues).forEach(k=>{
+    const el = first.querySelector(`[data-field="${k}"]`);
+    if(!el) return;
+
+    if(el.type === 'checkbox'){
+      el.checked = String(latestPreviousValues[k]) === 'Yes';
+    }else{
+      el.value = latestPreviousValues[k] ?? '';
+    }
+  });
+
+  alert('Previous measurements loaded into Suit 1.');
+}
+
+function searchNow(){
+  clearTimeout(searchTimer);
+
+  searchTimer = setTimeout(()=>{
+    const q = document.getElementById('searchBox').value.trim();
+
+    if(!q){
+      document.getElementById('searchResults').innerHTML = 'Search an existing customer.';
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(showSearchResults)
+      .withFailureHandler(showError)
+      .searchCustomer(q);
+  },350);
+}
+
+function showSearchResults(res){
+  const el = document.getElementById('searchResults');
+
+  if(!res.customers.length && !res.orders.length){
+    el.innerHTML = '<span class="muted">No record found. You can enter a new customer.</span>';
+    return;
+  }
+
+  el.innerHTML = res.customers.map(c=>`
+    <div class="card">
+      <b>${esc(c.name)}</b><br>
+      ${esc(c.phone)}
+      <div class="actions">
+        <button class="btn gold" onclick="selectCustomer('${esc(c.id)}')">Select Customer</button>
+      </div>
+    </div>
+  `).join('') +
+  res.orders.map(o=>`
+    <div class="card">
+      Order: <b>${esc(o.id)}</b> |
+      ${esc(o.status)} |
+      Balance Rs. ${o.remaining}
+    </div>
+  `).join('');
+}
+
+function selectCustomer(id){
+  google.script.run
+    .withSuccessHandler(res=>{
+      document.getElementById('customerName').value = res.customer.name;
+      document.getElementById('customerPhone').value = res.customer.phone;
+
+      const latest = res.measurements[0];
+      latestPreviousValues = latest ? latest.values : null;
+
+      let html = '<div class="result"><b>Previous Orders & Measurements</b>';
+
+      if(res.orders.length){
+        html += '<p>' + res.orders.map(o=>
+          `${esc(o.id)} — ${esc(o.orderDate)} — ${esc(o.status)} — Balance Rs. ${o.remaining}`
+        ).join('<br>') + '</p>';
+      }else{
+        html += '<p>No previous orders.</p>';
+      }
+
+      if(latest){
+        html += `
+          <p>Latest measurement date: ${esc(latest.date)}</p>
+          <button class="btn gold" onclick="usePreviousFromHistory()">Use Previous Measurement</button>
+        `;
+      }else{
+        html += '<p>No previous measurements found.</p>';
+      }
+
+      html += '</div>';
+      document.getElementById('historyBox').innerHTML = html;
+    })
+    .withFailureHandler(showError)
+    .getCustomerHistory(id);
+}
+function saveNewOrder() {
+  const data = {
+    name: document.getElementById('customerName').value.trim(),
+    phone: document.getElementById('customerPhone').value.trim(),
+    orderDate: document.getElementById('orderDate').value,
+    deliveryDate: document.getElementById('deliveryDate').value,
+    totalAmount: document.getElementById('totalAmount').value,
+    receivedAmount: document.getElementById('receivedAmount').value,
+    items: collectItems()
+  };
+
+  if (!data.name || !data.deliveryDate || !data.items.length) {
+    alert('Customer name, delivery date and at least one suit are required.');
+    return;
+  }
+
+  const btn = document.getElementById('saveOrderBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+
+  google.script.run
+    .withSuccessHandler(res => {
+      btn.disabled = false;
+      btn.textContent = 'Save New Order';
+
+      if (!res || !res.orderId) {
+        alert('Order saved, but order details were not returned.');
+        return;
+      }
+
+      lastSavedOrder = {
+        ...res,
+        phone: res.phone || data.phone,
+        customerName: res.customerName || data.name,
+        deliveryDate: res.deliveryDate || data.deliveryDate,
+        suits: res.suits ?? data.items.length
+      };
+
+      document.getElementById('saveMessage').innerHTML = `
+        <div class="result">
+          <b>Order Saved Successfully</b><br>
+          Order No: ${esc(lastSavedOrder.orderId)}<br>
+          Total: Rs. ${lastSavedOrder.total}<br>
+          Received: Rs. ${lastSavedOrder.received}<br>
+          Remaining: Rs. ${lastSavedOrder.remaining}
+
+          <div class="actions">
+            <button class="btn green" onclick="sendSavedOrderWhatsApp()">
+              WhatsApp Order Message
+            </button>
+          </div>
+        </div>
+      `;
+
+      loadPending();
+    })
+    .withFailureHandler(err => {
+      btn.disabled = false;
+      btn.textContent = 'Save New Order';
+      showError(err);
+    })
+    .saveOrder(data);
+}
+
+function sendSavedOrderWhatsApp() {
+  if (!lastSavedOrder) {
+    alert('Order details not found. Please save the order again.');
+    return;
+  }
+
+  const r = lastSavedOrder;
+
+  if (!r.phone) {
+    alert('Customer phone number is missing.');
+    return;
+  }
+
+  const p = String(r.phone).replace(/\D/g, '');
+  let number = p;
+
+  if (number.startsWith('0')) {
+    number = '92' + number.substring(1);
+  } else if (number.length === 10 && number.startsWith('3')) {
+    number = '92' + number;
+  }
+
+  if (!number.startsWith('92') || number.length !== 12) {
+    alert('Invalid mobile number: ' + r.phone);
+    return;
+  }
+
+  const message =
+    `Dear ${r.customerName}, your order has been received at KingsMan Tailor Shop.\n` +
+    `Order No: ${r.orderId}\n` +
+    `Suits: ${r.suits}\n` +
+    `Total: Rs. ${r.total}\n` +
+    `Received: Rs. ${r.received}\n` +
+    `Balance: Rs. ${r.remaining}\n` +
+    `Delivery: ${r.deliveryDate}\n` +
+    `Thank you.`;
+
+  const url = 'https://wa.me/' + number + '?text=' +
+    encodeURIComponent(message);
+
+  const newTab = window.open(url, '_blank');
+
+  if (!newTab) {
+    alert('WhatsApp popup blocked. Please allow pop-ups.');
+  }
+}
+function loadPending(){
+  document.getElementById('pendingList').innerHTML = 'Loading orders...';
+
+  google.script.run
+    .withSuccessHandler(list=>{
+      if(!list.length){
+        document.getElementById('pendingList').innerHTML = 'No pending orders.';
+        document.getElementById('pendingDetails').innerHTML = '';
+        return;
+      }
+
+      document.getElementById('pendingList').innerHTML = list.map(o=>`
+        <div class="order-chip ${selectedPendingId===o.id?'selected':''}"
+          onclick="selectPendingOrder('${esc(o.id)}')">
+          <b>${esc(o.name)}</b>
+          <span class="chip-line">Order No: ${esc(o.id)}</span>
+          <span class="chip-line">Order Date: ${esc(o.orderDate || '')}</span>
+          <span class="chip-line">Delivery Date: ${esc(o.deliveryDate)}</span>
+          <span class="chip-status">${esc(o.status)}</span>
+          <span class="chip-balance">Balance: Rs. ${o.remaining}</span>
+        </div>
+      `).join('');
+
+      if(selectedPendingId && list.some(o=>o.id===selectedPendingId)){
+        selectPendingOrder(selectedPendingId);
+      }else{
+        document.getElementById('pendingDetails').innerHTML =
+          '<p class="muted">Select an order above to view its details and measurements.</p>';
+      }
+    })
+    .withFailureHandler(showError)
+    .getPendingOrders();
+}
+
+function selectPendingOrder(id){
+  selectedPendingId = id;
+
+  google.script.run
+    .withSuccessHandler(showPendingDetails)
+    .withFailureHandler(showError)
+    .getOrderDetails(id);
+}
+
+function measurementRows(m){
+  const labels = [
+    ['qameez','قمیض'],
+    ['tera','تیرا'],
+    ['gala','گلا'],
+    ['collarBan','کالر / بین'],
+    ['lambai','لمبائی'],
+    ['chati','چھاتی'],
+    ['kamar','کمر'],
+    ['ghera','گھیرا'],
+    ['pockets','پاکٹس'],
+    ['shalwar','شلوار'],
+    ['paincha','پائنچہ']
+  ];
+
+  let html = labels.map(([key,label])=>`
+    <div class="detail-measure">
+      <span>${label}</span>
+      <b>${esc(m[key] ?? '')}</b>
+    </div>
+  `).join('');
+
+  const options = [
+    ['frontPocket','فرنٹ پاکٹ'],
+    ['shalwarPocket','شلوار پاکٹ'],
+    ['sidePocketQty','سائیڈ پاکٹ تعداد'],
+    ['collar','کالر'],
+    ['ban','بین'],
+    ['cuff','کف'],
+    ['plate','پلیٹ']
+  ];
+
+  options.forEach(([key,label])=>{
+    const value = String(m[key] ?? '').trim();
+
+    if(key === 'sidePocketQty'){
+      if(value !== '' && Number(value) > 0){
+        html += `
+          <div class="detail-measure">
+            <span>${label}</span>
+            <b>${esc(value)}</b>
+          </div>
+        `;
+      }
+    }else if(value === 'Yes'){
+      html += `
+        <div class="detail-measure">
+          <span>${label}</span>
+          <b>✓</b>
+        </div>
+      `;
+    }
+  });
+
+  if(String(m.detail ?? '').trim() !== ''){
+    html += `
+      <div class="detail-measure">
+        <span>Detail</span>
+        <b>${esc(m.detail)}</b>
+      </div>
+    `;
+  }
+
+  return html;
+}
+function showPendingDetails(res){
+  const o = res.order;
+  const c = res.customer;
+
+  let html = `
+    <div class="card">
+      <h2>Order Details</h2>
+      <b>Customer:</b> ${esc(c.name)}<br>
+      <b>Mobile:</b> ${esc(c.phone)}<br>
+      <b>Order No:</b> ${esc(o.id)}<br>
+      <b>Order Date:</b> ${esc(o.orderDate)}<br>
+      <b>Delivery Date:</b> ${esc(o.deliveryDate)}<br>
+      <b>Suit Count:</b> ${o.suits}<br>
+      <b>Total:</b> Rs. ${o.total}<br>
+      <b>Received:</b> Rs. ${o.received}<br>
+      <b>Balance:</b> Rs. ${o.remaining}<br>
+      <b>Status:</b> ${esc(o.status)}
+    </div>
+  `;
+
+  res.items.forEach((item,index)=>{
+    html += `
+      <div class="measure-card">
+        <h3>Suit ${index+1} — ${esc(item.garmentType)}</h3>
+        ${measurementRows(item.measurements)}
+      </div>
+    `;
+  });
+
+  html += `
+    <div class="actions">
+      <button class="btn gold" onclick="setStatus('${esc(o.id)}','Ready')">Mark Ready</button>
+      <button class="btn green" onclick="setStatus('${esc(o.id)}','Delivered')">Delivered</button>
+      <button class="btn" onclick="takePayment('${esc(o.id)}')">Receive Payment</button>
+      <button class="btn" onclick="sendWhatsApp(
+        ${JSON.stringify(c.phone)},
+        ${JSON.stringify(o.id)},
+        ${JSON.stringify(c.name)},
+        ${o.suits},
+        ${o.total},
+        ${o.received},
+        ${o.remaining},
+        ${JSON.stringify(o.deliveryDate)},
+        'ready'
+      )">WhatsApp Ready Message</button>
+    </div>
+  `;
+
+  document.getElementById('pendingDetails').innerHTML = html;
+}
+
+function setStatus(id,status){
+  google.script.run
+    .withSuccessHandler(res=>{
+      if(status === 'Ready'){
+        sendWhatsApp(
+          res.phone,res.orderId,res.name,
+          res.suits,0,0,res.remaining,
+          res.deliveryDate,'ready'
+        );
+      }
+      selectedPendingId = id;
+      loadPending();
+    })
+    .withFailureHandler(showError)
+    .changeOrderStatus(id,status);
+}
+
+function takePayment(id){
+  const amount = prompt('Payment received (Rs.):');
+  if(amount === null) return;
+
+  const note = '';
+
+  google.script.run
+    .withSuccessHandler(res=>{
+      alert('Payment saved. Remaining balance: Rs. ' + res.remaining);
+      selectedPendingId = id;
+      loadPending();
+    })
+    .withFailureHandler(showError)
+    .addPayment(id,amount,note);
+}
+
+function loadSummary(){
+  const f = document.getElementById('fromDate').value;
+  const t = document.getElementById('toDate').value;
+
+  if(!f || !t){
+    alert('Select From and To dates.');
+    return;
+  }
+  if(f > t){
+    alert('From Date cannot be after To Date.');
+    return;
+  }
+
+  document.getElementById('summaryResult').innerHTML = '<p class="muted">Loading summary...</p>';
+
+  google.script.run
+    .withSuccessHandler(s=>{
+      currentArrears = s.arrears || [];
+      const searchBox = document.getElementById('arrearsSearch');
+      if(searchBox) searchBox.value = '';
+
+      document.getElementById('summaryResult').innerHTML = `
+        <h3>Business Overview</h3>
+        <div class="statgrid">
+          <div class="stat"><span>Orders Booked</span><b>${s.orderCount}</b></div>
+          <div class="stat"><span>Orders Delivered</span><b>${s.deliveredOrders}</b></div>
+          <div class="stat"><span>Total Value</span><b>Rs. ${s.orderValue}</b></div>
+          <div class="stat"><span>Payment Received</span><b>Rs. ${s.receivedInPeriod}</b></div>
+        </div>
+        <div class="arrears-section">
+          <h3>Delivered Orders — Payment Arrears</h3>
+          <div class="stat">
+            <span>Total Outstanding from Delivered Orders</span>
+            <b>Rs. ${s.arrearsTotal || 0}</b>
+          </div>
+          <div id="arrearsList"></div>
+        </div>
+      `;
+      filterArrears();
+    })
+    .withFailureHandler(showError)
+    .getSummary(f,t);
+}
+
+function filterArrears(){
+  const box = document.getElementById('arrearsSearch');
+  const list = document.getElementById('arrearsList');
+  if(!list) return;
+
+  const query = String(box ? box.value : '').trim().toLowerCase();
+  const digits = query.replace(/\D/g,'');
+
+  const filtered = currentArrears.filter(a=>{
+    const name = String(a.name || '').toLowerCase();
+    const phone = String(a.phone || '').toLowerCase();
+    const phoneDigits = phone.replace(/\D/g,'');
+    return !query || name.includes(query) || phone.includes(query) ||
+      (digits && phoneDigits.includes(digits));
+  });
+
+  if(!filtered.length){
+    list.innerHTML = '<p class="muted">No delivered order with pending payment found.</p>';
+    return;
+  }
+
+  list.innerHTML = filtered.map((a,index)=>`
+    <div class="arrears-card">
+      <b>${esc(a.name)}</b>
+      <div class="arrears-row"><span>Contact Number</span><strong>${esc(a.phone)}</strong></div>
+      <div class="arrears-row"><span>Order Number</span><strong>${esc(a.orderId)}</strong></div>
+      <div class="arrears-row"><span>Order Date</span><strong>${esc(a.orderDate)}</strong></div>
+      <div class="arrears-row"><span>Collection Date</span><strong>${esc(a.collectionDate)}</strong></div>
+      <div class="arrears-amount">Pending Payment: Rs. ${a.pending}</div>
+      <div class="arrears-payment">
+        <div class="field">
+          <label for="arrearsPay${index}">Payment Received (Rs.)</label>
+          <input id="arrearsPay${index}" type="number" min="1" max="${a.pending}" step="0.01" inputmode="decimal" placeholder="Enter amount">
+        </div>
+        <button class="btn green" onclick="receiveArrearsPayment('${esc(a.orderId)}','arrearsPay${index}')">Receive Payment</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function receiveArrearsPayment(orderId,inputId){
+  const input = document.getElementById(inputId);
+  const amount = Number(input ? input.value : 0);
+
+  if(!Number.isFinite(amount) || amount <= 0){
+    alert('Please enter a valid payment amount.');
+    return;
+  }
+
+  const record = currentArrears.find(a=>a.orderId === orderId);
+  if(!record){
+    alert('Payment record not found. Please load Summary again.');
+    return;
+  }
+  if(amount > Number(record.pending)){
+    alert('Payment cannot be greater than pending balance Rs. ' + record.pending);
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(res=>{
+      alert('Payment saved successfully. Remaining balance: Rs. ' + res.remaining + '.\nPress Show Summary to refresh the list.');
+      if(input) input.value = '';
+    })
+    .withFailureHandler(showError)
+    .addPayment(orderId,amount,'Payment received from Summary');
+}
+
+function showError(e){
+  alert(e && e.message ? e.message : e);
+}
+</script>
+
+</body>
+</html>
