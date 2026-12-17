@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,54 +16,14 @@
   --green:#18794e;
   --red:#a52a2a;
 }
-  
-body:not(.authenticated) header,
-body:not(.authenticated) nav,
-body:not(.authenticated) main,
-body:not(.authenticated) #syncStatus {
-  display:none!important;
-}
-
-#pinGate {
-  position:fixed;
-  inset:0;
-  z-index:100000;
-  background:#171717;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:18px;
-}
-
-#pinCard {
-  width:min(100%,390px);
-  background:#fff;
-  border-top:5px solid #d6ad55;
-  border-radius:13px;
-  padding:24px;
-  box-shadow:0 8px 35px #0006;
-}
-
-#pinCard h2 {
-  color:#171717;
-  text-align:center;
-}
-
-#pinCard input {
-  margin:8px 0 14px;
-  text-align:center;
-  letter-spacing:8px;
-  font-size:25px;
-}
-
-#pinMessage {
-  min-height:22px;
-  color:#a52a2a;
-  font-size:14px;
-  margin:8px 0;
-}
-
 *{box-sizing:border-box}
+body:not(.authenticated) header,body:not(.authenticated) nav,body:not(.authenticated) main,body:not(.authenticated) #syncStatus{display:none!important}
+#pinGate{position:fixed;inset:0;z-index:100000;background:#171717;display:flex;align-items:center;justify-content:center;padding:18px}
+#pinCard{width:min(100%,390px);background:#fff;border-top:5px solid #d6ad55;border-radius:13px;padding:24px;box-shadow:0 8px 35px #0006}
+#pinCard h2{color:#171717;text-align:center}
+#pinCard input{margin:8px 0 14px;text-align:center;letter-spacing:8px;font-size:25px}
+#pinMessage{min-height:22px;color:#a52a2a;font-size:14px;margin:8px 0}
+#changePinBtn{margin-top:8px}
 body{
   margin:0;
   background:var(--bg);
@@ -458,57 +419,19 @@ button{cursor:pointer}
 <header>
   <h1>KINGSMAN</h1>
   <div>MANAGEMENT SYSTEM</div>
-  
-<button id="changePinBtn"
-  class="btn gold"
-  style="display:none;margin:12px auto 0"
-  onclick="showChangePin()">
-  Change PIN
-</button>
-
+  <button id="changePinBtn" class="btn gold" style="display:none;margin:12px auto 0" onclick="showChangePin()">Change PIN</button>
 </header>
 
-  
 <div id="pinGate">
   <div id="pinCard">
-
     <h2 id="pinTitle">KINGSMAN LOGIN</h2>
-
-    <p id="pinHint" class="muted" style="text-align:center">
-      Enter your shared 6-digit PIN.
-    </p>
-
-    <div id="pinOldWrap" style="display:none">
-      <label>Current PIN</label>
-      <input id="pinOld" type="password"
-        inputmode="numeric" maxlength="6">
-    </div>
-
-    <div>
-      <label id="pinLabel">6-Digit PIN</label>
-      <input id="pinValue" type="password"
-        inputmode="numeric" maxlength="6">
-    </div>
-
-    <div id="pinNewWrap" style="display:none">
-      <label>New 6-Digit PIN</label>
-      <input id="pinNew" type="password"
-        inputmode="numeric" maxlength="6">
-    </div>
-
+    <p id="pinHint" class="muted" style="text-align:center">Enter your shared 6-digit PIN.</p>
+    <div id="pinOldWrap" style="display:none"><label>Current PIN</label><input id="pinOld" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+    <div><label id="pinLabel">6-Digit PIN</label><input id="pinValue" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+    <div id="pinNewWrap" style="display:none"><label>New 6-Digit PIN</label><input id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
     <div id="pinMessage"></div>
-
-    <button id="pinSubmit" class="btn gold"
-      style="width:100%" onclick="submitPin()">
-      Login
-    </button>
-
-    <button id="pinCancel" class="btn"
-      style="width:100%;margin-top:8px;display:none"
-      onclick="cancelChangePin()">
-      Cancel
-    </button>
-
+    <button id="pinSubmit" class="btn gold" style="width:100%" onclick="submitPin()">Login</button>
+    <button id="pinCancel" class="btn" style="width:100%;margin-top:8px;display:none" onclick="cancelChangePin()">Cancel</button>
   </div>
 </div>
 
@@ -659,21 +582,18 @@ function openDB(){
   return new Promise((resolve,reject)=>{
     const request = indexedDB.open(DB_NAME,DB_VERSION);
 
-request.onupgradeneeded = ()=>{
-  const db = request.result;
-
-  if(!db.objectStoreNames.contains('queue')){
-    db.createObjectStore('queue',{keyPath:'requestId'});
-  }
-
-  if(!db.objectStoreNames.contains('cache')){
-    db.createObjectStore('cache',{keyPath:'key'});
-  }
-
-  if(!db.objectStoreNames.contains('businessData')){
-    db.createObjectStore('businessData',{keyPath:'id'});
-  }
-};
+    request.onupgradeneeded = ()=>{
+      const db = request.result;
+      if(!db.objectStoreNames.contains('queue')){
+        db.createObjectStore('queue',{keyPath:'requestId'});
+      }
+      if(!db.objectStoreNames.contains('cache')){
+        db.createObjectStore('cache',{keyPath:'key'});
+      }
+      if(!db.objectStoreNames.contains('businessData')){
+        db.createObjectStore('businessData',{keyPath:'key'});
+      }
+    };
 
     request.onsuccess = ()=>resolve(request.result);
     request.onerror = ()=>reject(request.error);
@@ -720,191 +640,6 @@ async function dbDelete(storeName,key){
   });
 }
 
-/* ---------- COMPLETE OFFLINE BUSINESS DATABASE ---------- */
-
-async function saveBusinessData(data){
-  await dbPut('businessData',{
-    id:'FULL_DATABASE',
-    data:data,
-    downloadedAt:Date.now()
-  });
-}
-
-async function getBusinessData(){
-  const saved = await dbGet('businessData','FULL_DATABASE');
-  return saved ? saved.data : null;
-}
-
-let businessSyncRunning = false;
-
-
-
-async function syncBusinessData(){
-  if(businessSyncRunning || !navigator.onLine ||
-     !localStorage.getItem('KM_SESSION_TOKEN')) return;
-
-  businessSyncRunning = true;
-
-  try{
-    updateConnectionStatus('Downloading complete business database...');
-
-    const data = await apiRequest('getOfflineData',{});
-
-    if(!data ||
-       !Array.isArray(data.customers) ||
-       !Array.isArray(data.orders) ||
-       !Array.isArray(data.measurements) ||
-       !Array.isArray(data.orderItems) ||
-       !Array.isArray(data.payments)){
-      throw new Error('Invalid or incomplete database download.');
-    }
-
-    await saveBusinessData(data);
-
-    updateConnectionStatus(
-      'ONLINE — Complete database saved on this device.'
-    );
-
-    console.log('KingsMan offline database downloaded:', {
-      customers: data.customers.length,
-      orders: data.orders.length,
-      measurements: data.measurements.length,
-      orderItems: data.orderItems.length,
-      payments: data.payments.length
-    });
-
-  }catch(error){
-    console.error('Full database download failed:',error);
-    updateConnectionStatus(
-      'ONLINE — Using saved device data. Database download failed.'
-    );
-  }finally{
-    businessSyncRunning = false;
-    updateSyncStatus();
-  }
-}
-
-
-function localOfflineAction(action,data,db){
-  const customers = db.customers || [];
-  const orders = db.orders || [];
-  const measurements = db.measurements || [];
-  const items = db.orderItems || [];
-  const payments = db.payments || [];
-
-  if(action === 'searchCustomer'){
-    const q = String(data.query || '').trim().toLowerCase();
-    if(!q) return {customers:[],orders:[]};
-
-    const matched = customers.filter(c =>
-      String(c.name).toLowerCase().includes(q) ||
-      String(c.phone).toLowerCase().includes(q)
-    );
-
-    const matchedOrders = orders.filter(o =>
-      String(o.id).toLowerCase().includes(q)
-    );
-
-    const ids = new Set(matched.map(c=>c.id));
-    matchedOrders.forEach(o=>ids.add(o.customerId));
-
-    return {
-      customers:customers.filter(c=>ids.has(c.id)).slice(0,30),
-      orders:orders.filter(o=>ids.has(o.customerId) ||
-        String(o.id).toLowerCase().includes(q))
-        .sort((a,b)=>b.orderDate.localeCompare(a.orderDate))
-        .slice(0,50)
-    };
-  }
-
-  if(action === 'getCustomerHistory'){
-    const c = customers.find(x=>x.id === data.customerId);
-    if(!c) throw new Error('Customer not found in saved device data.');
-
-    return {
-      customer:c,
-      measurements:measurements
-        .filter(m=>m.customerId===c.id).reverse(),
-      orders:orders
-        .filter(o=>o.customerId===c.id).reverse()
-    };
-  }
-
-  if(action === 'getPendingOrders'){
-    return orders.filter(o=>o.status !== 'Delivered')
-      .sort((a,b)=>a.deliveryDate.localeCompare(b.deliveryDate));
-  }
-
-  if(action === 'getOrderDetails'){
-    const o = orders.find(x=>x.id===data.orderId);
-    if(!o) throw new Error('Order not found in saved device data.');
-
-    return {
-      order:o,
-      customer:{
-        name:o.name,
-        phone:o.phone
-      },
-      items:items.filter(x=>x.orderId===o.id).map(x=>({
-        itemNo:x.itemNo,
-        garmentType:x.garmentType,
-        measurements:x.measurements || {}
-      }))
-    };
-  }
-
-  if(action === 'getSummary'){
-    const from = data.fromDate;
-    const to = data.toDate;
-
-    const delivered = orders.filter(o =>
-      o.status==='Delivered' &&
-      o.deliveryDate>=from && o.deliveryDate<=to
-    );
-
-    const periodOrders = orders.filter(o =>
-      o.orderDate>=from && o.orderDate<=to
-    );
-
-    const received = payments.filter(p =>
-      p.paymentDate>=from && p.paymentDate<=to
-    ).reduce((sum,p)=>sum+Number(p.amount||0),0);
-
-    const pendingOrders = orders.filter(o=>o.status!=='Delivered');
-
-    const arrears = orders
-      .filter(o=>o.status==='Delivered' && Number(o.remaining)>0)
-      .map(o=>({
-        orderId:o.id,
-        customerId:o.customerId,
-        name:o.name,
-        phone:o.phone,
-        pending:Number(o.remaining),
-        orderDate:o.orderDate,
-        collectionDate:o.deliveryDate
-      }))
-      .sort((a,b)=>a.name.localeCompare(b.name));
-
-    return {
-      deliveredSuits:delivered.reduce((s,o)=>s+Number(o.suits||0),0),
-      deliveredOrders:delivered.length,
-      orderCount:periodOrders.length,
-      orderValue:periodOrders.reduce((s,o)=>s+Number(o.total||0),0),
-      receivedInPeriod:received,
-      pendingBalanceAll:pendingOrders.reduce((s,o)=>s+Number(o.remaining||0),0),
-      pendingOrders:pendingOrders.length,
-      arrears,
-      arrearsTotal:arrears.reduce((s,a)=>s+Number(a.pending||0),0)
-    };
-  }
-
-  throw new Error('This feature is not available offline.');
-}
-
-window.addEventListener('online',()=>{
-  syncBusinessData();
-});
-
 function makeId(){
   return 'KM-' + Date.now() + '-' +
     Math.random().toString(36).slice(2,10);
@@ -919,11 +654,186 @@ function updateConnectionStatus(message){
     el = document.createElement('div');
     el.id = 'syncStatus';
     el.style.cssText =
-      'position:sticky;top:0;z-index:9999;padding:9px;text-align:center;font-weight:bold;background:#eee;color:#222;';
+      'position:sticky;top:0;z-index:9999;padding:9px 10px;text-align:center;font-weight:bold;background:#eee;color:#222;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;';
+
+    const statusText = document.createElement('span');
+    statusText.id = 'syncStatusText';
+
+    const downloadButton = document.createElement('button');
+    downloadButton.id = 'downloadDataBtn';
+    downloadButton.type = 'button';
+    downloadButton.textContent = 'DOWNLOAD DATA';
+    downloadButton.style.cssText = 'display:none;border:0;border-radius:7px;padding:9px 14px;background:#d6ad55;color:#171717;font-weight:bold;font-size:14px;';
+    downloadButton.onclick = downloadAllData;
+
+    el.append(statusText,downloadButton);
     document.body.prepend(el);
   }
 
-  el.textContent = message;
+  const statusText = document.getElementById('syncStatusText');
+  if(statusText) statusText.textContent = message;
+}
+
+async function downloadAllData(){
+  const button = document.getElementById('downloadDataBtn');
+  if(!navigator.onLine){
+    alert('Complete data download ke liye internet connection zaroori hai.');
+    return;
+  }
+  if(!localStorage.getItem('KM_SESSION_TOKEN')){
+    alert('Please login first.');
+    return;
+  }
+
+  if(button){ button.disabled = true; button.textContent = 'DOWNLOADING...'; }
+  try{
+    // Send queued changes first so the downloaded snapshot is as current as possible.
+    await syncQueue();
+    const response = await apiRequest('getOfflineData',{});
+    const data = response && response.data && !Array.isArray(response.customers)
+      ? response.data : response;
+
+    const required = ['customers','orders','measurements','orderItems','payments'];
+    const missing = required.filter(key => !data || !Array.isArray(data[key]));
+    if(missing.length){
+      throw new Error('Server returned incomplete data. Missing: ' + missing.join(', '));
+    }
+
+    await dbPut('businessData',{
+      key:'all',
+      value:data,
+      downloadedAt:new Date().toISOString()
+    });
+
+    const counts = [
+      ['Customers',data.customers],
+      ['Orders',data.orders],
+      ['Measurements',data.measurements],
+      ['Order items',data.orderItems],
+      ['Payments',data.payments]
+    ].map(([name,rows]) => name + ': ' + rows.length).join('\n');
+
+    updateConnectionStatus('ONLINE — Complete KingsMan database downloaded on this device.');
+    alert('Complete KingsMan database downloaded successfully.\n\n' + counts + '\n\nDownloaded records are now saved on this device for offline viewing.');
+  }catch(error){
+    showError(error);
+  }finally{
+    if(button){ button.disabled = false; button.textContent = 'DOWNLOAD DATA'; }
+    await updateSyncStatus();
+  }
+}
+
+async function getOfflineDatabase(){
+  const saved = await dbGet('businessData','all');
+  return saved && saved.value ? saved.value : null;
+}
+
+function offlineDate(value){
+  if(!value) return '';
+  if(value instanceof Date) return value.toISOString().slice(0,10);
+  const d = new Date(value);
+  if(!Number.isNaN(d.getTime())) return d.toISOString().slice(0,10);
+  return String(value).slice(0,10);
+}
+
+function offlineNumber(value){
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function offlineCustomer(row){
+  return {id:row[0],name:row[1] || '',phone:String(row[2] || '')};
+}
+
+function offlineOrder(row){
+  return {
+    id:row[0],customerId:row[1],orderDate:offlineDate(row[2]),
+    deliveryDate:offlineDate(row[3]),suits:offlineNumber(row[4]),
+    total:offlineNumber(row[5]),received:offlineNumber(row[6]),
+    remaining:offlineNumber(row[7]),status:row[8] || 'Pending'
+  };
+}
+
+async function localOfflineAction(action,data){
+  const db = await getOfflineDatabase();
+  if(!db) throw new Error('Complete data is not downloaded on this device. Connect to internet and press DOWNLOAD DATA.');
+
+  const customers = (db.customers || []).map(offlineCustomer);
+  const orders = (db.orders || []).map(offlineOrder);
+  const customerById = new Map(customers.map(c=>[String(c.id),c]));
+
+  if(action === 'searchCustomer'){
+    const query = String(data.query || '').trim().toLowerCase();
+    if(!query) return {customers:[],orders:[]};
+    const matchedCustomers = customers.filter(c =>
+      String(c.name).toLowerCase().includes(query) || c.phone.toLowerCase().includes(query)
+    );
+    const matchedOrders = orders.filter(o=>String(o.id).toLowerCase().includes(query));
+    const ids = new Set(matchedCustomers.map(c=>String(c.id)));
+    matchedOrders.forEach(o=>ids.add(String(o.customerId)));
+    return {
+      customers:customers.filter(c=>ids.has(String(c.id))).slice(0,30),
+      orders:orders.filter(o=>ids.has(String(o.customerId)) || String(o.id).toLowerCase().includes(query))
+        .sort((a,b)=>b.orderDate.localeCompare(a.orderDate)).slice(0,50)
+    };
+  }
+
+  if(action === 'getCustomerHistory'){
+    const customer = customerById.get(String(data.customerId));
+    if(!customer) throw new Error('Customer not found in downloaded data.');
+    const measurements = (db.measurements || []).filter(r=>String(r[1])===String(data.customerId)).map(r=>({
+      id:r[0],date:offlineDate(r[2]),values:{
+        qameez:r[3],tera:r[4],gala:r[5],collarBan:r[6],lambai:r[7],chati:r[8],kamar:r[9],
+        ghera:r[10],pockets:r[11],shalwar:r[12],paincha:r[13],frontPocket:r[14],
+        sidePocketQty:r[15],shalwarPocket:r[16],collar:r[17],ban:r[18],cuff:r[19],plate:r[20],detail:r[21]
+      }
+    })).reverse();
+    return {customer,measurements,orders:orders.filter(o=>String(o.customerId)===String(data.customerId)).reverse()};
+  }
+
+  if(action === 'getPendingOrders'){
+    return orders.filter(o=>String(o.status)!=='Delivered').map(o=>{
+      const c=customerById.get(String(o.customerId)) || {};
+      return {...o,name:c.name || '',phone:c.phone || ''};
+    }).sort((a,b)=>a.deliveryDate.localeCompare(b.deliveryDate));
+  }
+
+  if(action === 'getOrderDetails'){
+    const order=orders.find(o=>String(o.id)===String(data.orderId));
+    if(!order) throw new Error('Order not found in downloaded data.');
+    const customer=customerById.get(String(order.customerId)) || {};
+    const items=(db.orderItems || []).filter(r=>String(r[1])===String(data.orderId)).map(r=>{
+      let measurements={};
+      try{measurements=JSON.parse(r[6] || '{}');}catch(e){}
+      return {itemNo:r[3],garmentType:r[5] || 'Shalwar Qameez',measurements};
+    });
+    return {order,customer:{name:customer.name || '',phone:customer.phone || ''},items};
+  }
+
+  if(action === 'getSummary'){
+    const from=String(data.fromDate || ''), to=String(data.toDate || '');
+    if(!from || !to) throw new Error('Select both dates.');
+    const delivered=orders.filter(o=>o.status==='Delivered' && o.deliveryDate>=from && o.deliveryDate<=to);
+    const periodOrders=orders.filter(o=>o.orderDate>=from && o.orderDate<=to);
+    const payments=(db.payments || []).filter(r=>{
+      const d=offlineDate(r[3]); return d>=from && d<=to;
+    });
+    const pendingOrders=orders.filter(o=>o.status!=='Delivered');
+    const arrears=orders.filter(o=>o.status==='Delivered' && o.remaining>0).map(o=>{
+      const c=customerById.get(String(o.customerId)) || {};
+      return {orderId:o.id,customerId:o.customerId,name:c.name || '',phone:c.phone || '',
+        pending:o.remaining,orderDate:o.orderDate,collectionDate:o.deliveryDate};
+    }).sort((a,b)=>a.name.localeCompare(b.name));
+    return {
+      deliveredSuits:delivered.reduce((a,o)=>a+o.suits,0),deliveredOrders:delivered.length,
+      orderCount:periodOrders.length,orderValue:periodOrders.reduce((a,o)=>a+o.total,0),
+      receivedInPeriod:payments.reduce((a,r)=>a+offlineNumber(r[4]),0),
+      pendingBalanceAll:pendingOrders.reduce((a,o)=>a+o.remaining,0),pendingOrders:pendingOrders.length,
+      arrears,arrearsTotal:arrears.reduce((a,r)=>a+offlineNumber(r.pending),0)
+    };
+  }
+
+  throw new Error('This action is not available from the offline database.');
 }
 
 async function updateSyncStatus(){
@@ -937,8 +847,7 @@ async function updateSyncStatus(){
     updateConnectionStatus('ONLINE — All changes synced.');
   }
 }
-
-/* ---------- API CONNECTION ---------- */
+  /* ---------- API CONNECTION ---------- */
 
 function actionData(action,args){
   switch(action){
@@ -971,35 +880,29 @@ function cacheKey(action,data){
   return action + ':' + JSON.stringify(data);
 }
 
+async function apiRequest(action,data,requestId){
+  const body = {action,data,sessionToken:localStorage.getItem('KM_SESSION_TOKEN') || ''};
 
-async function apiRequest(action,data,requestId) {
-  const body = {
-    action,
-    data,
-    sessionToken:localStorage.getItem('KM_SESSION_TOKEN') || ''
-  };
+  if(requestId) body.requestId = requestId;
 
-  if(requestId) body.requestId=requestId;
-
-  const response=await fetch(API_URL,{
+  const response = await fetch(API_URL,{
     method:'POST',
     headers:{'Content-Type':'text/plain;charset=UTF-8'},
     body:JSON.stringify(body)
   });
 
-  if(!response.ok) {
-    throw new Error('Server error: '+response.status);
+  if(!response.ok){
+    throw new Error('Server error: ' + response.status);
   }
 
-  const result=await response.json();
+  const result = await response.json();
 
-  if(result && result.authRequired) {
+  if(result && result.authRequired){
     localStorage.removeItem('KM_SESSION_TOKEN');
     showPinGate(false);
     throw new Error(result.error || 'Login required.');
   }
-
-  if(result && result.success===false) {
+  if(result && result.success === false){
     throw new Error(result.error || 'Server rejected the request.');
   }
 
@@ -1039,7 +942,7 @@ async function addToQueue(action,data){
 let syncing = false;
 
 async function syncQueue(){
-  if(syncing || !navigator.onLine) return;
+  if(syncing || !navigator.onLine || !localStorage.getItem('KM_SESSION_TOKEN')) return;
 
   syncing = true;
 
@@ -1056,15 +959,8 @@ async function syncQueue(){
         break;
       }
     }
-  } finally {
+  }finally{
     syncing = false;
-
-    const remaining = await dbAll('queue');
-
-    if (navigator.onLine && remaining.length === 0) {
-      await syncBusinessData();
-    }
-
     await updateSyncStatus();
   }
 }
@@ -1075,129 +971,6 @@ window.addEventListener('offline',updateSyncStatus);
 /* ---------- GOOGLE SCRIPT COMPATIBILITY ---------- */
 /* This allows your existing functions to keep their structure. */
 
-async function applyLocalWrite(action, data, requestId) {
-  let db = await getBusinessData();
-
-  if (!db) {
-    db = {
-      customers: [],
-      orders: [],
-      measurements: [],
-      orderItems: [],
-      payments: []
-    };
-  }
-
-  db.customers = db.customers || [];
-  db.orders = db.orders || [];
-  db.measurements = db.measurements || [];
-  db.orderItems = db.orderItems || [];
-  db.payments = db.payments || [];
-
-  if (action === 'saveOrder') {
-    const phone = String(data.phone || '').replace(/\D/g, '');
-
-    let customer = db.customers.find(c =>
-      phone && String(c.phone || '').replace(/\D/g, '') === phone
-    );
-
-    if (!customer) {
-      customer = db.customers.find(c =>
-        String(c.name || '').trim().toLowerCase() ===
-        String(data.name || '').trim().toLowerCase()
-      );
-    }
-
-    if (!customer) {
-      customer = {
-        id: 'LOCAL-CUS-' + requestId,
-        name: data.name || '',
-        phone: data.phone || ''
-      };
-      db.customers.push(customer);
-    }
-
-    const orderId = 'LOCAL-' + requestId;
-    const total = Number(data.totalAmount || 0);
-    const received = Number(data.receivedAmount || 0);
-
-    db.orders.push({
-      id: orderId,
-      customerId: customer.id,
-      name: customer.name,
-      phone: customer.phone,
-      orderDate: data.orderDate || today(),
-      deliveryDate: data.deliveryDate || '',
-      suits: (data.items || []).length,
-      total,
-      received,
-      remaining: total - received,
-      status: 'Pending'
-    });
-
-    (data.items || []).forEach((item, index) => {
-      const measurements = item.measurements || {};
-      const measurementId = 'LOCAL-MEAS-' + requestId + '-' + index;
-
-      db.measurements.push({
-        id: measurementId,
-        customerId: customer.id,
-        date: today(),
-        values: measurements
-      });
-
-      db.orderItems.push({
-        id: 'LOCAL-ITEM-' + requestId + '-' + index,
-        orderId,
-        customerId: customer.id,
-        itemNo: index + 1,
-        measurementId,
-        garmentType: item.garmentType || 'Shalwar Qameez',
-        measurements
-      });
-    });
-
-    if (received > 0) {
-      db.payments.push({
-        id: 'LOCAL-PAY-' + requestId,
-        orderId,
-        customerId: customer.id,
-        paymentDate: data.orderDate || today(),
-        amount: received,
-        note: 'Initial payment'
-      });
-    }
-  }
-
-  if (action === 'addPayment') {
-    const order = db.orders.find(o => o.id === data.orderId);
-
-    if (order) {
-      const amount = Number(data.amount || 0);
-
-      order.received = Number(order.received || 0) + amount;
-      order.remaining = Number(order.total || 0) - order.received;
-
-      db.payments.push({
-        id: 'LOCAL-PAY-' + requestId,
-        orderId: order.id,
-        customerId: order.customerId,
-        paymentDate: today(),
-        amount,
-        note: data.note || ''
-      });
-    }
-  }
-
-  if (action === 'changeOrderStatus') {
-    const order = db.orders.find(o => o.id === data.orderId);
-    if (order) order.status = data.status;
-  }
-
-  await saveBusinessData(db);
-}
-
-
 function runAction(action,args,successHandler,failureHandler){
   const data = actionData(action,args);
 
@@ -1206,93 +979,48 @@ function runAction(action,args,successHandler,failureHandler){
       let result;
 
       if(isWriteAction(action)){
-
         const requestId = makeId();
 
         if(!navigator.onLine){
-
           await dbPut('queue',{
-            requestId,
-            action,
-            data,
-            createdAt:Date.now()
+            requestId,action,data,createdAt:Date.now()
           });
 
           result = queuedResult(action,data);
-
         }else{
-
           try{
-
             result = await apiRequest(action,data,requestId);
-
-            // Synchronize older queued actions first.
-            // Download the latest database afterwards.
-            await syncQueue();
-            await syncBusinessData();
-
           }catch(error){
-
-            if(!navigator.onLine || error instanceof TypeError){
-
+            if(!navigator.onLine ||
+               error instanceof TypeError){
               await dbPut('queue',{
-                requestId,
-                action,
-                data,
-                createdAt:Date.now()
+                requestId,action,data,createdAt:Date.now()
               });
-
               result = queuedResult(action,data);
-
             }else{
               throw error;
             }
           }
         }
-
       }else{
-
         if(!navigator.onLine){
-
-          const localDB = await getBusinessData();
-
-          if(!localDB){
-            throw new Error(
-              'No complete database is saved on this device. Connect to internet and login once.'
-            );
-          }
-
-          result = localOfflineAction(action,data,localDB);
-
-        }else{
-
           try{
-
+            result = await localOfflineAction(action,data);
+          }catch(localError){
+            result = await getCached(action,data);
+            if(result === null) throw localError;
+          }
+        }else{
+          try{
             result = await apiRequest(action,data);
-
             await saveCached(action,data,result);
-
           }catch(error){
-
-            if(!navigator.onLine || error instanceof TypeError){
-
-              const localDB = await getBusinessData();
-
-              if(localDB){
-
-                result = localOfflineAction(action,data,localDB);
-
-              }else{
-
+            if(error instanceof TypeError){
+              try{ result = await localOfflineAction(action,data); }
+              catch(localError){
                 result = await getCached(action,data);
-
-                if(result === null){
-                  throw new Error(
-                    'No saved offline data is available.'
-                  );
-                }
+                if(result === null) throw localError;
               }
-
             }else{
               throw error;
             }
@@ -1300,21 +1028,15 @@ function runAction(action,args,successHandler,failureHandler){
         }
       }
 
-      if(successHandler){
-        successHandler(result);
-      }
+      if(successHandler) successHandler(result);
+      updateSyncStatus();
 
-      await updateSyncStatus();
+      if(navigator.onLine) syncQueue();
 
     }catch(error){
-
-      if(failureHandler){
-        failureHandler(error);
-      }else{
-        showError(error);
-      }
+      if(failureHandler) failureHandler(error);
+      else showError(error);
     }
-
   })();
 }
 
@@ -1411,214 +1133,108 @@ window.google.script.run = new Proxy({},{
   }
 });
 
-  
 /* ---------- SHARED PIN LOGIN ---------- */
-
-let pinMode='login';
-
-async function pinEndpoint(action,data) {
-  const response=await fetch(API_URL,{
-    method:'POST',
-    headers:{'Content-Type':'text/plain;charset=UTF-8'},
-    body:JSON.stringify({
-      action,
-      data,
-      sessionToken:localStorage.getItem('KM_SESSION_TOKEN')||''
-    })
-  });
-
+let pinMode = 'login';
+async function pinEndpoint(action,data){
+  const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,data,sessionToken:localStorage.getItem('KM_SESSION_TOKEN')||''})});
   const result=await response.json();
-
-  if(!response.ok || result.success===false) {
-    throw new Error(result.error||'PIN request failed.');
-  }
-
+  if(!response.ok || result.success===false) throw new Error(result.error||'PIN request failed.');
   return result;
 }
-
-function showPinGate(setup) {
+function showPinGate(setup){
   document.body.classList.remove('authenticated');
   document.getElementById('pinGate').style.display='flex';
   document.getElementById('changePinBtn').style.display='none';
+  const downloadBtn=document.getElementById('downloadDataBtn'); if(downloadBtn) downloadBtn.style.display='none';
   document.getElementById('pinOldWrap').style.display='none';
   document.getElementById('pinNewWrap').style.display='none';
   document.getElementById('pinCancel').style.display='none';
-
   pinMode=setup?'setup':'login';
-
-  document.getElementById('pinTitle').textContent=
-    setup?'CREATE SHARED PIN':'KINGSMAN LOGIN';
-
-  document.getElementById('pinHint').textContent=
-    setup
-    ?'Create one 6-digit PIN. Use the same PIN on every device.'
-    :'Enter your shared 6-digit PIN.';
-
-  document.getElementById('pinLabel').textContent=
-    setup?'Create 6-Digit PIN':'6-Digit PIN';
-
-  document.getElementById('pinSubmit').textContent=
-    setup?'Create PIN':'Login';
-
+  document.getElementById('pinTitle').textContent=setup?'CREATE SHARED PIN':'KINGSMAN LOGIN';
+  document.getElementById('pinHint').textContent=setup?'Create one 6-digit PIN. Use the same PIN on every device.':'Enter your shared 6-digit PIN.';
+  document.getElementById('pinLabel').textContent=setup?'Create 6-Digit PIN':'6-Digit PIN';
+  document.getElementById('pinSubmit').textContent=setup?'Create PIN':'Login';
   document.getElementById('pinValue').value='';
   document.getElementById('pinMessage').textContent='';
 }
-
-function showChangePin() {
+function showChangePin(){
   pinMode='change';
-
   document.getElementById('pinGate').style.display='flex';
   document.getElementById('pinOldWrap').style.display='block';
   document.getElementById('pinNewWrap').style.display='block';
   document.getElementById('pinCancel').style.display='block';
-
   document.getElementById('pinTitle').textContent='CHANGE SHARED PIN';
-  document.getElementById('pinHint').textContent=
-    'Enter current PIN and choose a new 6-digit PIN.';
+  document.getElementById('pinHint').textContent='Enter current PIN and choose a new 6-digit PIN.';
   document.getElementById('pinSubmit').textContent='Change PIN';
-
   document.getElementById('pinOld').value='';
   document.getElementById('pinValue').value='';
   document.getElementById('pinNew').value='';
   document.getElementById('pinMessage').textContent='';
 }
-
-function cancelChangePin() {
+function cancelChangePin(){
   document.getElementById('pinGate').style.display='none';
   document.getElementById('pinOldWrap').style.display='none';
   document.getElementById('pinNewWrap').style.display='none';
   document.getElementById('pinCancel').style.display='none';
   pinMode='login';
 }
-
-async function submitPin() {
+async function submitPin(){
   const msg=document.getElementById('pinMessage');
   const btn=document.getElementById('pinSubmit');
-
-  msg.textContent='';
-  btn.disabled=true;
-
-  try {
+  msg.textContent=''; btn.disabled=true;
+  try{
     let result;
-
-    if(pinMode==='change') {
-      result=await pinEndpoint('changePin',{
-        oldPin:document.getElementById('pinOld').value,
-        newPin:document.getElementById('pinNew').value
-      });
-
+    if(pinMode==='change'){
+      result=await pinEndpoint('changePin',{oldPin:document.getElementById('pinOld').value,newPin:document.getElementById('pinNew').value});
       localStorage.removeItem('KM_SESSION_TOKEN');
-      localStorage.removeItem('KM_DEVICE_AUTH');
       alert(result.message||'PIN changed. Login again on all devices.');
       showPinGate(false);
       return;
     }
-
     const pin=document.getElementById('pinValue').value;
-
-    result=await pinEndpoint(
-      pinMode==='setup'?'createPin':'loginPin',
-      {pin}
-    );
-
+    result=await pinEndpoint(pinMode==='setup'?'createPin':'loginPin',{pin});
     localStorage.setItem('KM_SESSION_TOKEN',result.sessionToken);
-    localStorage.setItem('KM_DEVICE_AUTH','1');
     document.getElementById('pinGate').style.display='none';
     document.body.classList.add('authenticated');
     document.getElementById('changePinBtn').style.display='inline-block';
-
+    const downloadBtn=document.getElementById('downloadDataBtn'); if(downloadBtn) downloadBtn.style.display='inline-block';
     updateSyncStatus();
-
-if(navigator.onLine){
-  syncBusinessData();
-  syncQueue();
+    if(navigator.onLine) syncQueue();
+  }catch(e){msg.textContent=e.message||'Unable to verify PIN.';}
+  finally{btn.disabled=false;}
 }
-
-  } catch(e) {
-    msg.textContent=e.message||'Unable to verify PIN.';
-  } finally {
-    btn.disabled=false;
-  }
-}
-
-
-async function initPinAuth() {
+async function initPinAuth(){
   showPinGate(false);
-
-  const token = localStorage.getItem('KM_SESSION_TOKEN');
-  const deviceAuth = localStorage.getItem('KM_DEVICE_AUTH');
-
-  // Previously authenticated device can reopen its saved database offline.
-  if (!navigator.onLine) {
-    if (token && deviceAuth === '1') {
-      const localDB = await getBusinessData();
-
-      if (localDB) {
-        document.getElementById('pinGate').style.display = 'none';
+  try{
+    const status=await pinEndpoint('pinStatus',{});
+    if(!status.configured){showPinGate(true);return;}
+    const token=localStorage.getItem('KM_SESSION_TOKEN');
+    if(token){
+      // Verify saved device session using a harmless protected read.
+      const check=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'getPendingOrders',data:{},sessionToken:token})});
+      const result=await check.json();
+      if(check.ok && !result.authRequired && result.success!==false){
+        document.getElementById('pinGate').style.display='none';
         document.body.classList.add('authenticated');
-        document.getElementById('changePinBtn').style.display = 'inline-block';
-        updateConnectionStatus('OFFLINE — Saved KingsMan database is available.');
+        document.getElementById('changePinBtn').style.display='inline-block';
+        const downloadBtn=document.getElementById('downloadDataBtn'); if(downloadBtn) downloadBtn.style.display='inline-block';
+        if(navigator.onLine) syncQueue();
         return;
       }
-    }
-
-    showPinGate(false);
-    document.getElementById('pinMessage').textContent =
-      'Connect to internet and login on this device first.';
-    return;
-  }
-
-  try {
-    const status = await pinEndpoint('pinStatus', {});
-
-    if (!status.configured) {
-      showPinGate(true);
-      return;
-    }
-
-    if (token) {
-      const check = await fetch(API_URL, {
-        method: 'POST',
-        headers: {'Content-Type': 'text/plain;charset=UTF-8'},
-        body: JSON.stringify({
-          action: 'getPendingOrders',
-          data: {},
-          sessionToken: token
-        })
-      });
-
-      const result = await check.json();
-
-      if (check.ok && !result.authRequired && result.success !== false) {
-        localStorage.setItem('KM_DEVICE_AUTH', '1');
-
-        document.getElementById('pinGate').style.display = 'none';
-        document.body.classList.add('authenticated');
-        document.getElementById('changePinBtn').style.display = 'inline-block';
-
-        syncBusinessData();
-        syncQueue();
-        return;
-      }
-
       localStorage.removeItem('KM_SESSION_TOKEN');
-      localStorage.removeItem('KM_DEVICE_AUTH');
     }
-
     showPinGate(false);
-
-  } catch (e) {
-    // Do not erase saved login or local database on a connection failure.
-    const localDB = await getBusinessData();
-
-    if (token && deviceAuth === '1' && localDB) {
-      document.getElementById('pinGate').style.display = 'none';
+  }catch(e){
+    const token=localStorage.getItem('KM_SESSION_TOKEN');
+    const saved=token ? await getOfflineDatabase().catch(()=>null) : null;
+    if(!navigator.onLine && token && saved){
+      document.getElementById('pinGate').style.display='none';
       document.body.classList.add('authenticated');
-      document.getElementById('changePinBtn').style.display = 'inline-block';
-      updateConnectionStatus('CONNECTION ERROR — Using saved device database.');
-    } else {
-      document.getElementById('pinMessage').textContent =
-        'Connection required for first login on this device.';
+      document.getElementById('changePinBtn').style.display='inline-block';
+      const downloadBtn=document.getElementById('downloadDataBtn'); if(downloadBtn) downloadBtn.style.display='none';
+      updateConnectionStatus('OFFLINE — Downloaded KingsMan records are available on this device.');
+    }else{
+      document.getElementById('pinMessage').textContent='Connection required for login: '+e.message;
     }
   }
 }
@@ -2190,9 +1806,9 @@ function sendWhatsApp(phone,orderId,name,suits,total,received,remaining,delivery
 }
 
 /* Start offline database and automatic syncing. */
-openDB().then(async()=>{
+openDB().then(()=>{
   updateSyncStatus();
-  await initPinAuth();
+  initPinAuth();
 }).catch(showError);
 </script>
 <script>
