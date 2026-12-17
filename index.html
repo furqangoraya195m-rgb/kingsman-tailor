@@ -10,7 +10,7 @@
 <style>
 :root{
   --gold:#d6ad55;
-  --black:#171717H
+  --black:#171717;
   --bg:#f2f2f2;
   --green:#18794e;
   --red:#a52a2a;
@@ -1074,14 +1074,13 @@ function runAction(action,args,successHandler,failureHandler){
           await dbPut('queue',{
             requestId,action,data,createdAt:Date.now()
           });
-
           result = queuedResult(action,data);
         }else{
           try{
             result = await apiRequest(action,data,requestId);
+            syncBusinessData();
           }catch(error){
-            if(!navigator.onLine ||
-               error instanceof TypeError){
+            if(!navigator.onLine || error instanceof TypeError){
               await dbPut('queue',{
                 requestId,action,data,createdAt:Date.now()
               });
@@ -1091,59 +1090,46 @@ function runAction(action,args,successHandler,failureHandler){
             }
           }
         }
+
       }else{
-  if(!navigator.onLine){
-    const localDB = await getBusinessData();
+        if(!navigator.onLine){
+          const localDB = await getBusinessData();
 
-    if(!localDB){
-      throw new Error(
-        'No complete database is saved on this device yet. Connect to internet and login once.'
-      );
-    }
-
-    result = localOfflineAction(action,data,localDB);
-
-  }else{
-    try{
-      result = await apiRequest(action,data);
-      await saveCached(action,data,result);
-    }catch(error){
-      if(!navigator.onLine || error instanceof TypeError){
-        const localDB = await getBusinessData();
-
-        if(localDB){
-          result = localOfflineAction(action,data,localDB);
-        }else{
-          result = await getCached(action,data);
-          if(result === null){
-            throw new Error('No saved offline data is available.');
+          if(!localDB){
+            throw new Error(
+              'No complete database is saved on this device. Connect to internet and login once.'
+            );
           }
-        }
-      }else{
-        throw error;
-      }
-    }
-  }
-}
-        }catch(error){
-          if(!navigator.onLine || error instanceof TypeError){
-            result = await getCached(action,data);
-            if(result === null){
-              throw new Error('No saved offline data is available. Connect to the internet and try again.');
+
+          result = localOfflineAction(action,data,localDB);
+
+        }else{
+          try{
+            result = await apiRequest(action,data);
+            await saveCached(action,data,result);
+
+          }catch(error){
+            if(!navigator.onLine || error instanceof TypeError){
+              const localDB = await getBusinessData();
+
+              if(localDB){
+                result = localOfflineAction(action,data,localDB);
+              }else{
+                result = await getCached(action,data);
+                if(result === null){
+                  throw new Error('No saved offline data is available.');
+                }
+              }
+            }else{
+              throw error;
             }
-          }else{
-            throw error;
           }
         }
       }
 
       if(successHandler) successHandler(result);
-      updateSyncStatus();
 
-     if(navigator.onLine){
-  syncBusinessData();
-  syncQueue();
-}
+      await updateSyncStatus();
 
     }catch(error){
       if(failureHandler) failureHandler(error);
@@ -1151,7 +1137,6 @@ function runAction(action,args,successHandler,failureHandler){
     }
   })();
 }
-
 function queuedResult(action,data){
   if(action === 'saveOrder'){
     return {
@@ -1363,7 +1348,10 @@ async function submitPin() {
 
     updateSyncStatus();
 
-    if(navigator.onLine) syncQueue();
+if(navigator.onLine){
+  syncBusinessData();
+  syncQueue();
+}
 
   } catch(e) {
     msg.textContent=e.message||'Unable to verify PIN.';
@@ -1403,7 +1391,10 @@ async function initPinAuth() {
         document.body.classList.add('authenticated');
         document.getElementById('changePinBtn').style.display='inline-block';
 
-        if(navigator.onLine) syncQueue();
+       if(navigator.onLine) {
+  syncBusinessData();  // Customers, orders, measurements, payments download
+  syncQueue();         // Pending offline orders sync
+}
         return;
       }
 
@@ -1985,9 +1976,9 @@ function sendWhatsApp(phone,orderId,name,suits,total,received,remaining,delivery
 }
 
 /* Start offline database and automatic syncing. */
-openDB().then(()=>{
+openDB().then(async()=>{
   updateSyncStatus();
-  if(navigator.onLine) syncQueue();
+  await initPinAuth();
 }).catch(showError);
 </script>
 <script>
