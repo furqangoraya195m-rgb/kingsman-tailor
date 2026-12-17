@@ -466,6 +466,12 @@ button{cursor:pointer}
   Change PIN
 </button>
 
+<button id="logoutBtn" class="btn red"
+  style="display:none;margin:12px auto 0"
+  onclick="logoutKingsMan()">
+  Logout
+</button>
+  
 </header>
 
   
@@ -511,7 +517,11 @@ button{cursor:pointer}
 
   </div>
 </div>
-
+<div id="downloadPanel" style="display:none;background:#252525;padding:12px;gap:8px;flex-wrap:wrap">
+  <button class="btn gold" onclick="downloadCustomers()">DOWNLOAD CUSTOMERS</button>
+  <button class="btn gold" onclick="downloadPendingOrders()">DOWNLOAD PENDING ORDERS</button>
+  <button class="btn gold" onclick="downloadSummary()">DOWNLOAD SUMMARY</button>
+</div>
 <nav>
   <button class="active" onclick="showTab('new',this)">New Order</button>
   <button onclick="showTab('pending',this)">Pending Orders</button>
@@ -738,6 +748,7 @@ async function getBusinessData(){
 let businessSyncRunning = false;
 
 
+
 async function syncBusinessData(){
   if(businessSyncRunning || !navigator.onLine ||
      !localStorage.getItem('KM_SESSION_TOKEN')) return;
@@ -783,7 +794,157 @@ async function syncBusinessData(){
   }
 }
 
+/* ---------- SEPARATE DEVICE DOWNLOADS ---------- */
 
+async function saveSeparateData(id,data){
+  await dbPut('businessData',{
+    id:id,
+    data:data,
+    downloadedAt:Date.now()
+  });
+}
+
+async function getSeparateData(id){
+  const item = await dbGet('businessData',id);
+  return item ? item.data : null;
+}
+
+async function downloadCustomers(){
+  const btn = event.currentTarget;
+  btn.disabled = true;
+  btn.textContent = 'DOWNLOADING...';
+
+  try{
+    if(!navigator.onLine) throw new Error('Internet connection required.');
+
+    const db = await apiRequest('getOfflineData',{});
+
+    if(!Array.isArray(db.customers)){
+      throw new Error('Customer data is not available.');
+    }
+
+    await saveSeparateData('CUSTOMERS',db.customers);
+
+    alert('Customers downloaded successfully: ' + db.customers.length);
+  }catch(e){
+    alert(e.message || 'Customer download failed.');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = 'DOWNLOAD CUSTOMERS';
+  }
+}
+
+async function downloadPendingOrders(){
+  const btn = event.currentTarget;
+  btn.disabled = true;
+  btn.textContent = 'DOWNLOADING...';
+
+  try{
+    if(!navigator.onLine) throw new Error('Internet connection required.');
+
+    const db = await apiRequest('getOfflineData',{});
+
+    if(!Array.isArray(db.orders) ||
+       !Array.isArray(db.orderItems) ||
+       !Array.isArray(db.measurements)){
+      throw new Error('Order data is incomplete.');
+    }
+
+    const pending = db.orders.filter(o =>
+      o.status !== 'Delivered'
+    );
+
+    const pendingIds = new Set(pending.map(o=>o.id));
+
+    const orderItems = db.orderItems.filter(item =>
+      pendingIds.has(item.orderId)
+    );
+
+    const measurementIds = new Set(
+      orderItems.map(item=>item.measurementId)
+    );
+
+    const measurements = db.measurements.filter(m =>
+      measurementIds.has(m.id)
+    );
+
+    await saveSeparateData('PENDING_ORDERS',{
+      orders:pending,
+      orderItems:orderItems,
+      measurements:measurements,
+      downloadedAt:Date.now()
+    });
+
+    alert('Pending / Ready Orders downloaded: ' + pending.length);
+  }catch(e){
+    alert(e.message || 'Pending orders download failed.');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = 'DOWNLOAD PENDING ORDERS';
+  }
+}
+
+async function downloadSummary(){
+  const btn = event.currentTarget;
+  const from = document.getElementById('fromDate').value;
+  const to = document.getElementById('toDate').value;
+
+  if(!from || !to){
+    alert('Please select From Date and To Date in Summary first.');
+    return;
+  }
+
+  if(from > to){
+    alert('From Date cannot be after To Date.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'DOWNLOADING...';
+
+  try{
+    if(!navigator.onLine) throw new Error('Internet connection required.');
+
+    const result = await apiRequest('getSummary',{
+      fromDate:from,
+      toDate:to
+    });
+
+    await saveSeparateData('SUMMARY',{
+      fromDate:from,
+      toDate:to,
+      result:result,
+      downloadedAt:Date.now()
+    });
+
+    alert('Summary downloaded and saved on this device.');
+  }catch(e){
+    alert(e.message || 'Summary download failed.');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = 'DOWNLOAD SUMMARY';
+  }
+}
+
+/* ---------- LOGOUT WITHOUT DELETING DEVICE DATA ---------- */
+
+function logoutKingsMan(){
+  if(!confirm('Logout from KingsMan? Saved device data will remain available.')) return;
+
+  localStorage.removeItem('KM_SESSION_TOKEN');
+  localStorage.removeItem('KM_DEVICE_AUTH');
+
+  document.body.classList.remove('authenticated');
+
+  document.getElementById('pinGate').style.display = 'flex';
+  document.getElementById('changePinBtn').style.display = 'none';
+  document.getElementById('logoutBtn').style.display = 'none';
+  document.getElementById('downloadPanel').style.display = 'none';
+
+  showPinGate(false);
+  document.getElementById('pinMessage').textContent =
+    'Logged out. Your downloaded data remains saved on this device.';
+}
 function localOfflineAction(action,data,db){
   const customers = db.customers || [];
   const orders = db.orders || [];
@@ -1525,6 +1686,8 @@ async function submitPin() {
     document.getElementById('pinGate').style.display='none';
     document.body.classList.add('authenticated');
     document.getElementById('changePinBtn').style.display='inline-block';
+    document.getElementById('logoutBtn').style.display='inline-block';
+document.getElementById('downloadPanel').style.display='flex';
 
     updateSyncStatus();
 
@@ -1541,6 +1704,7 @@ if(navigator.onLine){
 }
 
 
+
 async function initPinAuth() {
   showPinGate(false);
 
@@ -1555,7 +1719,9 @@ async function initPinAuth() {
       if (localDB) {
         document.getElementById('pinGate').style.display = 'none';
         document.body.classList.add('authenticated');
-        document.getElementById('changePinBtn').style.display = 'inline-block';
+
+        showKingsManControls();
+
         updateConnectionStatus('OFFLINE — Saved KingsMan database is available.');
         return;
       }
@@ -1593,7 +1759,8 @@ async function initPinAuth() {
 
         document.getElementById('pinGate').style.display = 'none';
         document.body.classList.add('authenticated');
-        document.getElementById('changePinBtn').style.display = 'inline-block';
+
+        showKingsManControls();
 
         syncBusinessData();
         syncQueue();
@@ -1613,7 +1780,9 @@ async function initPinAuth() {
     if (token && deviceAuth === '1' && localDB) {
       document.getElementById('pinGate').style.display = 'none';
       document.body.classList.add('authenticated');
-      document.getElementById('changePinBtn').style.display = 'inline-block';
+
+      showKingsManControls();
+
       updateConnectionStatus('CONNECTION ERROR — Using saved device database.');
     } else {
       document.getElementById('pinMessage').textContent =
@@ -1622,6 +1791,15 @@ async function initPinAuth() {
   }
 }
 
+function showKingsManControls(){
+  document.getElementById('changePinBtn').style.display = 'inline-block';
+
+  const logoutBtn = document.getElementById('logoutBtn');
+  const downloadPanel = document.getElementById('downloadPanel');
+
+  if(logoutBtn) logoutBtn.style.display = 'inline-block';
+  if(downloadPanel) downloadPanel.style.display = 'flex';
+}
 /* ---------- ORIGINAL KINGSMAN FUNCTIONS ---------- */
 
 function today(){
