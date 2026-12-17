@@ -2229,14 +2229,18 @@ async function initPinAuth() {
     syncQueue();
   }
 }
-function showKingsManControls(){
-  document.getElementById('changePinBtn').style.display = 'inline-block';
-
+function showKingsManControls() {
+  const pinGate = document.getElementById('pinGate');
+  const changePinBtn = document.getElementById('changePinBtn');
   const logoutBtn = document.getElementById('logoutBtn');
   const downloadPanel = document.getElementById('downloadPanel');
 
-  if(logoutBtn) logoutBtn.style.display = 'inline-block';
-  if(downloadPanel) downloadPanel.style.display = 'flex';
+  if (pinGate) pinGate.style.display = 'none';
+  if (changePinBtn) changePinBtn.style.display = 'none';
+  if (logoutBtn) logoutBtn.style.display = 'none';
+  if (downloadPanel) downloadPanel.style.display = 'flex';
+
+  document.body.classList.add('authenticated');
 }
 /* ---------- ORIGINAL KINGSMAN FUNCTIONS ---------- */
 
