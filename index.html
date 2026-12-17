@@ -2186,7 +2186,7 @@ async function submitPin() {
     }
 
     const pin=document.getElementById('pinValue').value;
-
+console.log('PIN FIELD VALUE:', document.getElementById('pinValue').value);
     result=await pinEndpoint(
       pinMode==='setup'?'createPin':'loginPin',
       {pin}
@@ -2217,91 +2217,18 @@ if(navigator.onLine){
 
 
 async function initPinAuth() {
-  showPinGate(false);
+  document.getElementById('pinGate').style.display = 'none';
+  document.body.classList.add('authenticated');
 
-  const token = localStorage.getItem('KM_SESSION_TOKEN');
-  const deviceAuth = localStorage.getItem('KM_DEVICE_AUTH');
+  showKingsManControls();
 
-  // Previously authenticated device can reopen its saved database offline.
-  if (!navigator.onLine) {
-    if (token && deviceAuth === '1') {
-      const localDB = await getBusinessData();
+  updateSyncStatus();
 
-      if (localDB) {
-        document.getElementById('pinGate').style.display = 'none';
-        document.body.classList.add('authenticated');
-
-        showKingsManControls();
-
-        updateConnectionStatus('OFFLINE — Saved KingsMan database is available.');
-        return;
-      }
-    }
-
-    showPinGate(false);
-    document.getElementById('pinMessage').textContent =
-      'Connect to internet and login on this device first.';
-    return;
-  }
-
-  try {
-    const status = await pinEndpoint('pinStatus', {});
-
-    if (!status.configured) {
-      showPinGate(true);
-      return;
-    }
-
-    if (token) {
-      const check = await fetch(API_URL, {
-        method: 'POST',
-        headers: {'Content-Type': 'text/plain;charset=UTF-8'},
-        body: JSON.stringify({
-          action: 'getPendingOrders',
-          data: {},
-          sessionToken: token
-        })
-      });
-
-      const result = await check.json();
-
-      if (check.ok && !result.authRequired && result.success !== false) {
-        localStorage.setItem('KM_DEVICE_AUTH', '1');
-
-        document.getElementById('pinGate').style.display = 'none';
-        document.body.classList.add('authenticated');
-
-        showKingsManControls();
-
-        syncBusinessData();
-        syncQueue();
-        return;
-      }
-
-      localStorage.removeItem('KM_SESSION_TOKEN');
-      localStorage.removeItem('KM_DEVICE_AUTH');
-    }
-
-    showPinGate(false);
-
-  } catch (e) {
-    // Do not erase saved login or local database on a connection failure.
-    const localDB = await getBusinessData();
-
-    if (token && deviceAuth === '1' && localDB) {
-      document.getElementById('pinGate').style.display = 'none';
-      document.body.classList.add('authenticated');
-
-      showKingsManControls();
-
-      updateConnectionStatus('CONNECTION ERROR — Using saved device database.');
-    } else {
-      document.getElementById('pinMessage').textContent =
-        'Connection required for first login on this device.';
-    }
+  if (navigator.onLine) {
+    syncBusinessData();
+    syncQueue();
   }
 }
-
 function showKingsManControls(){
   document.getElementById('changePinBtn').style.display = 'inline-block';
 
