@@ -653,21 +653,27 @@ let lastSavedOrder = null;
 /* ---------- LOCAL DATABASE ---------- */
 
 const DB_NAME = 'KingsManOfflineDB';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 function openDB(){
   return new Promise((resolve,reject)=>{
     const request = indexedDB.open(DB_NAME,DB_VERSION);
 
-    request.onupgradeneeded = ()=>{
-      const db = request.result;
-      if(!db.objectStoreNames.contains('queue')){
-        db.createObjectStore('queue',{keyPath:'requestId'});
-      }
-      if(!db.objectStoreNames.contains('cache')){
-        db.createObjectStore('cache',{keyPath:'key'});
-      }
-    };
+request.onupgradeneeded = ()=>{
+  const db = request.result;
+
+  if(!db.objectStoreNames.contains('queue')){
+    db.createObjectStore('queue',{keyPath:'requestId'});
+  }
+
+  if(!db.objectStoreNames.contains('cache')){
+    db.createObjectStore('cache',{keyPath:'key'});
+  }
+
+  if(!db.objectStoreNames.contains('businessData')){
+    db.createObjectStore('businessData',{keyPath:'id'});
+  }
+};
 
     request.onsuccess = ()=>resolve(request.result);
     request.onerror = ()=>reject(request.error);
@@ -713,6 +719,183 @@ async function dbDelete(storeName,key){
     tx.onerror = ()=>reject(tx.error);
   });
 }
+
+/* ---------- COMPLETE OFFLINE BUSINESS DATABASE ---------- */
+
+async function saveBusinessData(data){
+  await dbPut('businessData',{
+    id:'FULL_DATABASE',
+    data:data,
+    downloadedAt:Date.now()
+  });
+}
+
+async function getBusinessData(){
+  const saved = await dbGet('businessData','FULL_DATABASE');
+  return saved ? saved.data : null;
+}
+
+let businessSyncRunning = false;
+
+async function syncBusinessData(){
+  if(businessSyncRunning || !navigator.onLine ||
+     !localStorage.getItem('KM_SESSION_TOKEN')) return;
+
+  businessSyncRunning = true;
+
+  try{
+    updateConnectionStatus('Downloading complete business database...');
+
+    const data = await apiRequest('getOfflineData',{});
+
+    if(!data || !Array.isArray(data.customers) ||
+       !Array.isArray(data.orders)){
+      throw new Error('Invalid database download.');
+    }
+
+    await saveBusinessData(data);
+
+    updateConnectionStatus(
+      'ONLINE — Complete database saved on this device.'
+    );
+
+    console.log('KingsMan offline database downloaded:', {
+      customers:data.customers.length,
+      orders:data.orders.length,
+      measurements:data.measurements.length,
+      payments:data.payments.length
+    });
+
+  }catch(error){
+    console.error('Full database download failed:',error);
+    updateConnectionStatus(
+      'ONLINE — Using saved device data. Database download failed.'
+    );
+  }finally{
+    businessSyncRunning = false;
+    updateSyncStatus();
+  }
+}
+
+function localOfflineAction(action,data,db){
+  const customers = db.customers || [];
+  const orders = db.orders || [];
+  const measurements = db.measurements || [];
+  const items = db.orderItems || [];
+  const payments = db.payments || [];
+
+  if(action === 'searchCustomer'){
+    const q = String(data.query || '').trim().toLowerCase();
+    if(!q) return {customers:[],orders:[]};
+
+    const matched = customers.filter(c =>
+      String(c.name).toLowerCase().includes(q) ||
+      String(c.phone).toLowerCase().includes(q)
+    );
+
+    const matchedOrders = orders.filter(o =>
+      String(o.id).toLowerCase().includes(q)
+    );
+
+    const ids = new Set(matched.map(c=>c.id));
+    matchedOrders.forEach(o=>ids.add(o.customerId));
+
+    return {
+      customers:customers.filter(c=>ids.has(c.id)).slice(0,30),
+      orders:orders.filter(o=>ids.has(o.customerId) ||
+        String(o.id).toLowerCase().includes(q))
+        .sort((a,b)=>b.orderDate.localeCompare(a.orderDate))
+        .slice(0,50)
+    };
+  }
+
+  if(action === 'getCustomerHistory'){
+    const c = customers.find(x=>x.id === data.customerId);
+    if(!c) throw new Error('Customer not found in saved device data.');
+
+    return {
+      customer:c,
+      measurements:measurements
+        .filter(m=>m.customerId===c.id).reverse(),
+      orders:orders
+        .filter(o=>o.customerId===c.id).reverse()
+    };
+  }
+
+  if(action === 'getPendingOrders'){
+    return orders.filter(o=>o.status !== 'Delivered')
+      .sort((a,b)=>a.deliveryDate.localeCompare(b.deliveryDate));
+  }
+
+  if(action === 'getOrderDetails'){
+    const o = orders.find(x=>x.id===data.orderId);
+    if(!o) throw new Error('Order not found in saved device data.');
+
+    return {
+      order:o,
+      customer:{
+        name:o.name,
+        phone:o.phone
+      },
+      items:items.filter(x=>x.orderId===o.id).map(x=>({
+        itemNo:x.itemNo,
+        garmentType:x.garmentType,
+        measurements:x.measurements || {}
+      }))
+    };
+  }
+
+  if(action === 'getSummary'){
+    const from = data.fromDate;
+    const to = data.toDate;
+
+    const delivered = orders.filter(o =>
+      o.status==='Delivered' &&
+      o.deliveryDate>=from && o.deliveryDate<=to
+    );
+
+    const periodOrders = orders.filter(o =>
+      o.orderDate>=from && o.orderDate<=to
+    );
+
+    const received = payments.filter(p =>
+      p.paymentDate>=from && p.paymentDate<=to
+    ).reduce((sum,p)=>sum+Number(p.amount||0),0);
+
+    const pendingOrders = orders.filter(o=>o.status!=='Delivered');
+
+    const arrears = orders
+      .filter(o=>o.status==='Delivered' && Number(o.remaining)>0)
+      .map(o=>({
+        orderId:o.id,
+        customerId:o.customerId,
+        name:o.name,
+        phone:o.phone,
+        pending:Number(o.remaining),
+        orderDate:o.orderDate,
+        collectionDate:o.deliveryDate
+      }))
+      .sort((a,b)=>a.name.localeCompare(b.name));
+
+    return {
+      deliveredSuits:delivered.reduce((s,o)=>s+Number(o.suits||0),0),
+      deliveredOrders:delivered.length,
+      orderCount:periodOrders.length,
+      orderValue:periodOrders.reduce((s,o)=>s+Number(o.total||0),0),
+      receivedInPeriod:received,
+      pendingBalanceAll:pendingOrders.reduce((s,o)=>s+Number(o.remaining||0),0),
+      pendingOrders:pendingOrders.length,
+      arrears,
+      arrearsTotal:arrears.reduce((s,a)=>s+Number(a.pending||0),0)
+    };
+  }
+
+  throw new Error('This feature is not available offline.');
+}
+
+window.addEventListener('online',()=>{
+  syncBusinessData();
+});
 
 function makeId(){
   return 'KM-' + Date.now() + '-' +
@@ -909,9 +1092,39 @@ function runAction(action,args,successHandler,failureHandler){
           }
         }
       }else{
-        try{
-          result = await apiRequest(action,data);
-          await saveCached(action,data,result);
+  if(!navigator.onLine){
+    const localDB = await getBusinessData();
+
+    if(!localDB){
+      throw new Error(
+        'No complete database is saved on this device yet. Connect to internet and login once.'
+      );
+    }
+
+    result = localOfflineAction(action,data,localDB);
+
+  }else{
+    try{
+      result = await apiRequest(action,data);
+      await saveCached(action,data,result);
+    }catch(error){
+      if(!navigator.onLine || error instanceof TypeError){
+        const localDB = await getBusinessData();
+
+        if(localDB){
+          result = localOfflineAction(action,data,localDB);
+        }else{
+          result = await getCached(action,data);
+          if(result === null){
+            throw new Error('No saved offline data is available.');
+          }
+        }
+      }else{
+        throw error;
+      }
+    }
+  }
+}
         }catch(error){
           if(!navigator.onLine || error instanceof TypeError){
             result = await getCached(action,data);
@@ -927,7 +1140,10 @@ function runAction(action,args,successHandler,failureHandler){
       if(successHandler) successHandler(result);
       updateSyncStatus();
 
-      if(navigator.onLine) syncQueue();
+     if(navigator.onLine){
+  syncBusinessData();
+  syncQueue();
+}
 
     }catch(error){
       if(failureHandler) failureHandler(error);
