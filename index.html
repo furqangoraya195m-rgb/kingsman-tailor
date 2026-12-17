@@ -600,7 +600,20 @@ function openDB(){
   });
 }
 
+async function checkDBSchema() {
+  const db = await openDB();
+  const result = {};
 
+  ['queue', 'cache', 'businessData'].forEach(name => {
+    if (db.objectStoreNames.contains(name)) {
+      const tx = db.transaction(name, 'readonly');
+      result[name] = tx.objectStore(name).keyPath;
+    }
+  });
+
+  alert(JSON.stringify(result, null, 2));
+  console.log('KingsMan DB Schema:', result);
+}
 async function dbPut(storeName, value) {
   const db = await openDB();
 
