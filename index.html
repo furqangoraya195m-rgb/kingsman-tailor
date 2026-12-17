@@ -15,6 +15,53 @@
   --green:#18794e;
   --red:#a52a2a;
 }
+  
+body:not(.authenticated) header,
+body:not(.authenticated) nav,
+body:not(.authenticated) main,
+body:not(.authenticated) #syncStatus {
+  display:none!important;
+}
+
+#pinGate {
+  position:fixed;
+  inset:0;
+  z-index:100000;
+  background:#171717;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+
+#pinCard {
+  width:min(100%,390px);
+  background:#fff;
+  border-top:5px solid #d6ad55;
+  border-radius:13px;
+  padding:24px;
+  box-shadow:0 8px 35px #0006;
+}
+
+#pinCard h2 {
+  color:#171717;
+  text-align:center;
+}
+
+#pinCard input {
+  margin:8px 0 14px;
+  text-align:center;
+  letter-spacing:8px;
+  font-size:25px;
+}
+
+#pinMessage {
+  min-height:22px;
+  color:#a52a2a;
+  font-size:14px;
+  margin:8px 0;
+}
+
 *{box-sizing:border-box}
 body{
   margin:0;
@@ -411,7 +458,59 @@ button{cursor:pointer}
 <header>
   <h1>KINGSMAN</h1>
   <div>MANAGEMENT SYSTEM</div>
+  
+<button id="changePinBtn"
+  class="btn gold"
+  style="display:none;margin:12px auto 0"
+  onclick="showChangePin()">
+  Change PIN
+</button>
+
 </header>
+
+  
+<div id="pinGate">
+  <div id="pinCard">
+
+    <h2 id="pinTitle">KINGSMAN LOGIN</h2>
+
+    <p id="pinHint" class="muted" style="text-align:center">
+      Enter your shared 6-digit PIN.
+    </p>
+
+    <div id="pinOldWrap" style="display:none">
+      <label>Current PIN</label>
+      <input id="pinOld" type="password"
+        inputmode="numeric" maxlength="6">
+    </div>
+
+    <div>
+      <label id="pinLabel">6-Digit PIN</label>
+      <input id="pinValue" type="password"
+        inputmode="numeric" maxlength="6">
+    </div>
+
+    <div id="pinNewWrap" style="display:none">
+      <label>New 6-Digit PIN</label>
+      <input id="pinNew" type="password"
+        inputmode="numeric" maxlength="6">
+    </div>
+
+    <div id="pinMessage"></div>
+
+    <button id="pinSubmit" class="btn gold"
+      style="width:100%" onclick="submitPin()">
+      Login
+    </button>
+
+    <button id="pinCancel" class="btn"
+      style="width:100%;margin-top:8px;display:none"
+      onclick="cancelChangePin()">
+      Cancel
+    </button>
+
+  </div>
+</div>
 
 <nav>
   <button class="active" onclick="showTab('new',this)">New Order</button>
@@ -681,24 +780,35 @@ function cacheKey(action,data){
   return action + ':' + JSON.stringify(data);
 }
 
-async function apiRequest(action,data,requestId){
-  const body = {action,data};
 
-  if(requestId) body.requestId = requestId;
+async function apiRequest(action,data,requestId) {
+  const body = {
+    action,
+    data,
+    sessionToken:localStorage.getItem('KM_SESSION_TOKEN') || ''
+  };
 
-  const response = await fetch(API_URL,{
+  if(requestId) body.requestId=requestId;
+
+  const response=await fetch(API_URL,{
     method:'POST',
     headers:{'Content-Type':'text/plain;charset=UTF-8'},
     body:JSON.stringify(body)
   });
 
-  if(!response.ok){
-    throw new Error('Server error: ' + response.status);
+  if(!response.ok) {
+    throw new Error('Server error: '+response.status);
   }
 
-  const result = await response.json();
+  const result=await response.json();
 
-  if(result && result.success === false){
+  if(result && result.authRequired) {
+    localStorage.removeItem('KM_SESSION_TOKEN');
+    showPinGate(false);
+    throw new Error(result.error || 'Login required.');
+  }
+
+  if(result && result.success===false) {
     throw new Error(result.error || 'Server rejected the request.');
   }
 
@@ -918,6 +1028,179 @@ window.google.script.run = new Proxy({},{
     return (...args)=>runAction(String(property),args,null,null);
   }
 });
+
+  
+/* ---------- SHARED PIN LOGIN ---------- */
+
+let pinMode='login';
+
+async function pinEndpoint(action,data) {
+  const response=await fetch(API_URL,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=UTF-8'},
+    body:JSON.stringify({
+      action,
+      data,
+      sessionToken:localStorage.getItem('KM_SESSION_TOKEN')||''
+    })
+  });
+
+  const result=await response.json();
+
+  if(!response.ok || result.success===false) {
+    throw new Error(result.error||'PIN request failed.');
+  }
+
+  return result;
+}
+
+function showPinGate(setup) {
+  document.body.classList.remove('authenticated');
+  document.getElementById('pinGate').style.display='flex';
+  document.getElementById('changePinBtn').style.display='none';
+  document.getElementById('pinOldWrap').style.display='none';
+  document.getElementById('pinNewWrap').style.display='none';
+  document.getElementById('pinCancel').style.display='none';
+
+  pinMode=setup?'setup':'login';
+
+  document.getElementById('pinTitle').textContent=
+    setup?'CREATE SHARED PIN':'KINGSMAN LOGIN';
+
+  document.getElementById('pinHint').textContent=
+    setup
+    ?'Create one 6-digit PIN. Use the same PIN on every device.'
+    :'Enter your shared 6-digit PIN.';
+
+  document.getElementById('pinLabel').textContent=
+    setup?'Create 6-Digit PIN':'6-Digit PIN';
+
+  document.getElementById('pinSubmit').textContent=
+    setup?'Create PIN':'Login';
+
+  document.getElementById('pinValue').value='';
+  document.getElementById('pinMessage').textContent='';
+}
+
+function showChangePin() {
+  pinMode='change';
+
+  document.getElementById('pinGate').style.display='flex';
+  document.getElementById('pinOldWrap').style.display='block';
+  document.getElementById('pinNewWrap').style.display='block';
+  document.getElementById('pinCancel').style.display='block';
+
+  document.getElementById('pinTitle').textContent='CHANGE SHARED PIN';
+  document.getElementById('pinHint').textContent=
+    'Enter current PIN and choose a new 6-digit PIN.';
+  document.getElementById('pinSubmit').textContent='Change PIN';
+
+  document.getElementById('pinOld').value='';
+  document.getElementById('pinValue').value='';
+  document.getElementById('pinNew').value='';
+  document.getElementById('pinMessage').textContent='';
+}
+
+function cancelChangePin() {
+  document.getElementById('pinGate').style.display='none';
+  document.getElementById('pinOldWrap').style.display='none';
+  document.getElementById('pinNewWrap').style.display='none';
+  document.getElementById('pinCancel').style.display='none';
+  pinMode='login';
+}
+
+async function submitPin() {
+  const msg=document.getElementById('pinMessage');
+  const btn=document.getElementById('pinSubmit');
+
+  msg.textContent='';
+  btn.disabled=true;
+
+  try {
+    let result;
+
+    if(pinMode==='change') {
+      result=await pinEndpoint('changePin',{
+        oldPin:document.getElementById('pinOld').value,
+        newPin:document.getElementById('pinNew').value
+      });
+
+      localStorage.removeItem('KM_SESSION_TOKEN');
+
+      alert(result.message||'PIN changed. Login again on all devices.');
+      showPinGate(false);
+      return;
+    }
+
+    const pin=document.getElementById('pinValue').value;
+
+    result=await pinEndpoint(
+      pinMode==='setup'?'createPin':'loginPin',
+      {pin}
+    );
+
+    localStorage.setItem('KM_SESSION_TOKEN',result.sessionToken);
+
+    document.getElementById('pinGate').style.display='none';
+    document.body.classList.add('authenticated');
+    document.getElementById('changePinBtn').style.display='inline-block';
+
+    updateSyncStatus();
+
+    if(navigator.onLine) syncQueue();
+
+  } catch(e) {
+    msg.textContent=e.message||'Unable to verify PIN.';
+  } finally {
+    btn.disabled=false;
+  }
+}
+
+async function initPinAuth() {
+  showPinGate(false);
+
+  try {
+    const status=await pinEndpoint('pinStatus',{});
+
+    if(!status.configured) {
+      showPinGate(true);
+      return;
+    }
+
+    const token=localStorage.getItem('KM_SESSION_TOKEN');
+
+    if(token) {
+      const check=await fetch(API_URL,{
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        body:JSON.stringify({
+          action:'getPendingOrders',
+          data:{},
+          sessionToken:token
+        })
+      });
+
+      const result=await check.json();
+
+      if(check.ok && !result.authRequired && result.success!==false) {
+        document.getElementById('pinGate').style.display='none';
+        document.body.classList.add('authenticated');
+        document.getElementById('changePinBtn').style.display='inline-block';
+
+        if(navigator.onLine) syncQueue();
+        return;
+      }
+
+      localStorage.removeItem('KM_SESSION_TOKEN');
+    }
+
+    showPinGate(false);
+
+  } catch(e) {
+    document.getElementById('pinMessage').textContent=
+      'Connection required for login: '+e.message;
+  }
+}
 
 /* ---------- ORIGINAL KINGSMAN FUNCTIONS ---------- */
 
