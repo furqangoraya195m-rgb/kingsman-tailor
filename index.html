@@ -517,6 +517,525 @@ button{cursor:pointer}
 
   </div>
 </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#171717">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base target="_top">
+
+<style>
+:root{
+  --gold:#d6ad55;
+  --black:#171717;
+  --bg:#f2f2f2;
+  --green:#18794e;
+  --red:#a52a2a;
+}
+  
+body:not(.authenticated) header,
+body:not(.authenticated) nav,
+body:not(.authenticated) main,
+body:not(.authenticated) #syncStatus {
+  display:none!important;
+}
+
+#pinGate {
+  position:fixed;
+  inset:0;
+  z-index:100000;
+  background:#171717;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+
+#pinCard {
+  width:min(100%,390px);
+  background:#fff;
+  border-top:5px solid #d6ad55;
+  border-radius:13px;
+  padding:24px;
+  box-shadow:0 8px 35px #0006;
+}
+
+#pinCard h2 {
+  color:#171717;
+  text-align:center;
+}
+
+#pinCard input {
+  margin:8px 0 14px;
+  text-align:center;
+  letter-spacing:8px;
+  font-size:25px;
+}
+
+#pinMessage {
+  min-height:22px;
+  color:#a52a2a;
+  font-size:14px;
+  margin:8px 0;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:Arial,sans-serif;
+  color:#222;
+  font-size:16px;
+}
+header{
+  background:var(--black);
+  color:white;
+  padding:17px;
+  text-align:center;
+  border-bottom:4px solid var(--gold);
+}
+header h1{
+  margin:0;
+  color:var(--gold);
+  font-size:29px;
+  letter-spacing:2px;
+}
+header div{font-size:13px;margin-top:5px}
+nav{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:10px;
+  background:#292929;
+}
+nav button{
+  white-space:nowrap;
+  padding:12px 17px;
+  border:0;
+  border-radius:7px;
+  background:#444;
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+}
+nav button.active{background:var(--gold);color:#171717}
+main{max-width:1200px;margin:auto;padding:12px}
+.panel{
+  display:none;
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 2px 9px #0001;
+  margin-bottom:15px;
+}
+.panel.active{display:block}
+h2{
+  font-size:21px;
+  margin:0 0 15px;
+  padding-bottom:9px;
+  border-bottom:2px solid var(--gold);
+}
+h3{font-size:17px;color:#72551c;margin:14px 0 9px}
+label{
+  display:block;
+  font-size:15px;
+  font-weight:bold;
+  margin-bottom:5px;
+}
+input,select{
+  width:100%;
+  padding:12px;
+  border:1px solid #bbb;
+  border-radius:7px;
+  font-size:17px;
+  background:white;
+  min-height:44px;
+}
+button{cursor:pointer}
+.btn{
+  padding:12px 15px;
+  border:0;
+  border-radius:8px;
+  background:var(--black);
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+}
+.gold{background:var(--gold);color:#171717}
+.green{background:var(--green);color:white}
+.red{background:var(--red);color:white}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.card{
+  border:1px solid #ddd;
+  border-radius:9px;
+  padding:12px;
+  margin:8px 0;
+  background:white;
+}
+.result{
+  background:#fff8e8;
+  border:1px solid #ead8a8;
+  padding:11px;
+  border-radius:8px;
+  margin-top:10px;
+}
+.muted{color:#666;font-size:14px}
+.form-column{
+  width:50%;
+  margin-right:auto;
+  margin-left:0;
+}
+.field{margin-bottom:11px}
+.measure-card{
+  border:1px solid #d9c48f;
+  border-radius:10px;
+  padding:12px;
+  margin:12px 0;
+  background:#fffdf8;
+}
+.measure-field{margin-bottom:9px}
+.measure-field label{
+  font-size:17px;
+  direction:rtl;
+  text-align:right;
+}
+.measure-field input,
+.measure-field select{
+  text-align:left;
+}
+.choice{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  min-height:44px;
+}
+.choice input{
+  width:22px;
+  height:22px;
+  min-height:22px;
+}
+.choice label{
+  margin:0;
+  font-size:17px;
+  direction:rtl;
+  text-align:right;
+}
+.option-row{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 18px;
+  margin:9px 0;
+  padding:9px;
+  border:1px solid #e4d7b5;
+  border-radius:8px;
+  background:#fff;
+}
+.option-item{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-height:40px;
+}
+.option-item input[type="checkbox"]{
+  width:22px;
+  height:22px;
+  min-height:22px;
+  margin:0;
+}
+.option-item label{
+  margin:0;
+  font-size:16px;
+  direction:rtl;
+  text-align:right;
+}
+.option-item.side-count{
+  flex:1 1 125px;
+  min-width:125px;
+}
+.option-item.side-count label{white-space:nowrap}
+.option-item.side-count input{
+  width:75px;
+  min-height:40px;
+  padding:7px;
+}
+
+/* KINGSMAN BUSINESS STYLE - PENDING ORDERS */
+
+#pendingList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  padding: 8px 0 15px;
+  overflow: visible;
+}
+
+#pendingList .order-chip {
+  width: 100%;
+  min-width: 0;
+  padding: 15px;
+  border: 2px solid #d6ad55;
+  border-radius: 10px;
+  background: #252525;
+  color: white;
+  text-align: left;
+  line-height: 1.6;
+  box-shadow: 0 3px 9px #0002;
+}
+
+#pendingList .order-chip.selected {
+  background: #3a321f;
+  border: 3px solid #d6ad55;
+  box-shadow: 0 3px 12px #d6ad5550;
+}
+
+#pendingList .order-chip b {
+  display: block;
+  color: #d6ad55;
+  font-size: 20px;
+  margin-bottom: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #66552e;
+}
+
+#pendingList .chip-line {
+  display: block;
+  color: #f2f2f2;
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 2px 0;
+}
+
+#pendingList .chip-status {
+  display: inline-block;
+  margin-top: 9px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: #d6ad55;
+  color: #171717;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#pendingList .chip-balance {
+  display: block;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #66552e;
+  color: #ffd27a;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+@media(max-width:480px) {
+  #pendingList {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  #pendingList .order-chip {
+    padding: 13px;
+  }
+
+  #pendingList .chip-line {
+    font-size: 17px;
+  }
+}
+
+.detail-measure{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  border-bottom:1px solid #eee;
+  padding:7px 3px;
+  font-size:15px;
+}
+.detail-measure span:first-child{
+  direction:rtl;
+  text-align:right;
+  font-weight:bold;
+}
+.statgrid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:15px 0 22px;
+}
+.arrears-section{margin-top:18px}
+.arrears-card{border:1px solid #e0c98f;border-radius:10px;padding:13px;margin:10px 0;background:#fffdf7}
+.arrears-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #eee;font-size:14px}
+.arrears-row strong{text-align:right;overflow-wrap:anywhere}
+.arrears-amount{margin-top:10px;color:#a52a2a;font-weight:bold;font-size:17px}
+.arrears-payment{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:12px}
+.arrears-payment .field{margin:0}
+.arrears-payment button{min-height:44px}
+@media(max-width:480px){
+  .arrears-payment{grid-template-columns:1fr}
+  .arrears-payment button{width:100%}
+}
+.stat{
+  background:#252525;
+  color:white;
+  padding:14px;
+  border-radius:9px;
+}
+.stat b{
+  display:block;
+  color:var(--gold);
+  font-size:22px;
+  margin-top:6px;
+}
+@media(max-width:700px){
+  main{padding:8px}
+  .panel{padding:11px}
+  .form-column{width:100%}
+  header h1{font-size:25px}
+  input,select{font-size:17px}
+}
+/* PENDING DETAILS - WHITE THEME + DOUBLE SIZE */
+
+#pendingDetails .measure-card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  background: #252525;
+  border: 2px solid white;
+  border-radius: 14px;
+  padding: 18px;
+}
+
+#pendingDetails .measure-card h3 {
+  grid-column: 1 / -1;
+  background: white;
+  color: black;
+  padding: 16px;
+  border-radius: 8px;
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+#pendingDetails .measure-card .detail-measure {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 110px;
+  padding: 14px 5px;
+  border: 1px solid white;
+  border-radius: 9px;
+  background: #303030;
+  font-size: 20px;
+}
+
+#pendingDetails .measure-card .detail-measure span:first-child {
+  color: white;
+  direction: rtl;
+  text-align: center;
+  font-weight: bold;
+  font-size: 19px;
+}
+
+#pendingDetails .measure-card .detail-measure b {
+  color: white;
+  font-size: 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media(max-width:480px) {
+  #pendingDetails .measure-card {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+  }
+
+  #pendingDetails .measure-card .detail-measure {
+    min-height: 95px;
+    padding: 10px 3px;
+    font-size: 18px;
+  }
+
+  #pendingDetails .measure-card .detail-measure span:first-child {
+    font-size: 17px;
+  }
+
+  #pendingDetails .measure-card .detail-measure b {
+    font-size: 21px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>KINGSMAN</h1>
+  <div>MANAGEMENT SYSTEM</div>
+  
+<button id="changePinBtn"
+  class="btn gold"
+  style="display:none;margin:12px auto 0"
+  onclick="showChangePin()">
+  Change PIN
+</button>
+
+<button id="logoutBtn" class="btn red"
+  style="display:none;margin:12px auto 0"
+  onclick="logoutKingsMan()">
+  Logout
+</button>
+  
+</header>
+
+  
+<div id="pinGate">
+  <div id="pinCard">
+
+    <h2 id="pinTitle">KINGSMAN LOGIN</h2>
+
+    <p id="pinHint" class="muted" style="text-align:center">
+      Enter your shared 6-digit PIN.
+    </p>
+
+    <div id="pinOldWrap" style="display:none">
+      <label>Current PIN</label>
+      <input id="pinOld" type="password"
+        inputmode="numeric" maxlength="6">
+    </div>
+
+    <div>
+      <label id="pinLabel">6-Digit PIN</label>
+      <input id="pinValue" type="password"
+        inputmode="numeric" maxlength="6">
+    </div>
+
+    <div id="pinNewWrap" style="display:none">
+      <label>New 6-Digit PIN</label>
+      <input id="pinNew" type="password"
+        inputmode="numeric" maxlength="6">
+    </div>
+
+    <div id="pinMessage"></div>
+
+    <button id="pinSubmit" class="btn gold"
+      style="width:100%" onclick="submitPin()">
+      Login
+    </button>
+
+    <button id="pinCancel" class="btn"
+      style="width:100%;margin-top:8px;display:none"
+      onclick="cancelChangePin()">
+      Cancel
+    </button>
+
+  </div>
+</div>
 <div id="downloadPanel" style="display:none;background:#252525;padding:12px;gap:8px;flex-wrap:wrap">
   <button class="btn gold" onclick="downloadCustomers()">DOWNLOAD CUSTOMERS</button>
   <button class="btn gold" onclick="downloadPendingOrders()">DOWNLOAD PENDING ORDERS</button>
@@ -809,8 +1328,8 @@ async function getSeparateData(id){
   return item ? item.data : null;
 }
 
-async function downloadCustomers(){
-  const btn = event.currentTarget;
+
+async function downloadCustomers(btn){
   btn.disabled = true;
   btn.textContent = 'DOWNLOADING...';
 
@@ -824,7 +1343,6 @@ async function downloadCustomers(){
     }
 
     await saveSeparateData('CUSTOMERS',db.customers);
-
     alert('Customers downloaded successfully: ' + db.customers.length);
   }catch(e){
     alert(e.message || 'Customer download failed.');
@@ -834,8 +1352,7 @@ async function downloadCustomers(){
   }
 }
 
-async function downloadPendingOrders(){
-  const btn = event.currentTarget;
+async function downloadPendingOrders(btn){
   btn.disabled = true;
   btn.textContent = 'DOWNLOADING...';
 
@@ -850,19 +1367,14 @@ async function downloadPendingOrders(){
       throw new Error('Order data is incomplete.');
     }
 
-    const pending = db.orders.filter(o =>
-      o.status !== 'Delivered'
-    );
-
-    const pendingIds = new Set(pending.map(o=>o.id));
+    const pending = db.orders.filter(o => o.status !== 'Delivered');
+    const pendingIds = new Set(pending.map(o => o.id));
 
     const orderItems = db.orderItems.filter(item =>
       pendingIds.has(item.orderId)
     );
 
-    const measurementIds = new Set(
-      orderItems.map(item=>item.measurementId)
-    );
+    const measurementIds = new Set(orderItems.map(item => item.measurementId));
 
     const measurements = db.measurements.filter(m =>
       measurementIds.has(m.id)
@@ -884,8 +1396,7 @@ async function downloadPendingOrders(){
   }
 }
 
-async function downloadSummary(){
-  const btn = event.currentTarget;
+async function downloadSummary(btn){
   const from = document.getElementById('fromDate').value;
   const to = document.getElementById('toDate').value;
 
@@ -1600,6 +2111,1861 @@ function showPinGate(setup) {
   document.body.classList.remove('authenticated');
   document.getElementById('pinGate').style.display='flex';
   document.getElementById('changePinBtn').style.display='none';
+  document.getElementById('pinOldWrap').style.display='none';
+  document.getElementById('pinNewWrap').style.display='none';
+  document.getElementById('pinCancel').style.display='none';
+
+  pinMode=setup?'setup':'login';
+
+  document.getElementById('pinTitle').textContent=
+    setup?'CREATE SHARED PIN':'KINGSMAN LOGIN';
+
+  document.getElementById('pinHint').textContent=
+    setup
+    ?'Create one 6-digit PIN. Use the same PIN on every device.'
+    :'Enter your shared 6-digit PIN.';
+
+  document.getElementById('pinLabel').textContent=
+    setup?'Create 6-Digit PIN':'6-Digit PIN';
+
+  document.getElementById('pinSubmit').textContent=
+    setup?'Create PIN':'Login';
+
+  document.getElementById('pinValue').value='';
+  document.getElementById('pinMessage').textContent='';
+}
+
+function showChangePin() {
+  pinMode='change';
+
+  document.getElementById('pinGate').style.display='flex';
+  document.getElementById('pinOldWrap').style.display='block';
+  document.getElementById('pinNewWrap').style.display='block';
+  document.getElementById('pinCancel').style.display='block';
+
+  document.getElementById('pinTitle').textContent='CHANGE SHARED PIN';
+  document.getElementById('pinHint').textContent=
+    'Enter current PIN and choose a new 6-digit PIN.';
+  document.getElementById('pinSubmit').textContent='Change PIN';
+
+  document.getElementById('pinOld').value='';
+  document.getElementById('pinValue').value='';
+  document.getElementById('pinNew').value='';
+  document.getElementById('pinMessage').textContent='';
+}
+
+function cancelChangePin() {
+  document.getElementById('pinGate').style.display='none';
+  document.getElementById('pinOldWrap').style.display='none';
+  document.getElementById('pinNewWrap').style.display='none';
+  document.getElementById('pinCancel').style.display='none';
+  pinMode='login';
+}
+
+async function submitPin() {
+  const msg=document.getElementById('pinMessage');
+  const btn=document.getElementById('pinSubmit');
+
+  msg.textContent='';
+  btn.disabled=true;
+
+  try {
+    let result;
+
+    if(pinMode==='change') {
+      result=await pinEndpoint('changePin',{
+        oldPin:document.getElementById('pinOld').value,
+        newPin:document.getElementById('pinNew').value
+      });
+
+      localStorage.removeItem('KM_SESSION_TOKEN');
+      localStorage.removeItem('KM_DEVICE_AUTH');
+      alert(result.message||'PIN changed. Login again on all devices.');
+      showPinGate(false);
+      return;
+    }
+
+    const pin=document.getElementById('pinValue').value;
+
+    result=await pinEndpoint(
+      pinMode==='setup'?'createPin':'loginPin',
+      {pin}
+    );
+
+    localStorage.setItem('KM_SESSION_TOKEN',result.sessionToken);
+    localStorage.setItem('KM_DEVICE_AUTH','1');
+    document.getElementById('pinGate').style.display='none';
+    document.body.classList.add('authenticated');
+    document.getElementById('changePinBtn').style.display='inline-block';
+    document.getElementById('logoutBtn').style.display='inline-block';
+document.getElementById('downloadPanel').style.display='flex';
+
+    updateSyncStatus();
+
+if(navigator.onLine){
+  syncBusinessData();
+  syncQueue();
+}
+
+  } catch(e) {
+    msg.textContent=e.message||'Unable to verify PIN.';
+  } finally {
+    btn.disabled=false;
+  }
+}
+
+
+
+async function initPinAuth() {
+  showPinGate(false);
+
+  const token = localStorage.getItem('KM_SESSION_TOKEN');
+  const deviceAuth = localStorage.getItem('KM_DEVICE_AUTH');
+
+  // Previously authenticated device can reopen its saved database offline.
+  if (!navigator.onLine) {
+    if (token && deviceAuth === '1') {
+      const localDB = await getBusinessData();
+
+      if (localDB) {
+        document.getElementById('pinGate').style.display = 'none';
+        document.body.classList.add('authenticated');
+
+        showKingsManControls();
+
+        updateConnectionStatus('OFFLINE — Saved KingsMan database is available.');
+        return;
+      }
+    }
+
+    showPinGate(false);
+    document.getElementById('pinMessage').textContent =
+      'Connect to internet and login on this device first.';
+    return;
+  }
+
+  try {
+    const status = await pinEndpoint('pinStatus', {});
+
+    if (!status.configured) {
+      showPinGate(true);
+      return;
+    }
+
+    if (token) {
+      const check = await fetch(API_URL, {
+        method: 'POST',
+        headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+        body: JSON.stringify({
+          action: 'getPendingOrders',
+          data: {},
+          sessionToken: token
+        })
+      });
+
+      const result = await check.json();
+
+      if (check.ok && !result.authRequired && result.success !== false) {
+        localStorage.setItem('KM_DEVICE_AUTH', '1');
+
+        document.getElementById('pinGate').style.display = 'none';
+        document.body.classList.add('authenticated');
+
+        showKingsManControls();
+
+        syncBusinessData();
+        syncQueue();
+        return;
+      }
+
+      localStorage.removeItem('KM_SESSION_TOKEN');
+      localStorage.removeItem('KM_DEVICE_AUTH');
+    }
+
+    showPinGate(false);
+
+  } catch (e) {
+    // Do not erase saved login or local database on a connection failure.
+    const localDB = await getBusinessData();
+
+    if (token && deviceAuth === '1' && localDB) {
+      document.getElementById('pinGate').style.display = 'none';
+      document.body.classList.add('authenticated');
+
+      showKingsManControls();
+
+      updateConnectionStatus('CONNECTION ERROR — Using saved device database.');
+    } else {
+      document.getElementById('pinMessage').textContent =
+        'Connection required for first login on this device.';
+    }
+  }
+}
+
+function showKingsManControls(){
+  document.getElementById('changePinBtn').style.display = 'inline-block';
+
+  const logoutBtn = document.getElementById('logoutBtn');
+  const downloadPanel = document.getElementById('downloadPanel');
+
+  if(logoutBtn) logoutBtn.style.display = 'inline-block';
+  if(downloadPanel) downloadPanel.style.display = 'flex';
+}
+/* ---------- ORIGINAL KINGSMAN FUNCTIONS ---------- */
+
+function today(){
+  const d = new Date();
+  const local = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+  return local.toISOString().slice(0,10);
+}
+
+document.getElementById('orderDate').value = today();
+addItem();
+
+function showTab(id,btn){
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+
+  if(id==='pending') loadPending();
+}
+
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function addItem(prefill = {}){
+  itemCount++;
+  const id = itemCount;
+  const box = document.createElement('div');
+  box.className = 'measure-card';
+  box.id = 'item' + id;
+
+  let measurementHTML = fields.map(f=>`
+    <div class="measure-field">
+      <label>${f[1]}</label>
+      <input type="number" inputmode="decimal" step="any"
+        data-field="${f[0]}" value="${esc(prefill[f[0]] || '')}">
+    </div>
+  `).join('');
+
+  box.innerHTML = `
+    <h3>Suit ${id}</h3>
+    <div class="measure-field">
+      <label>Garment Type</label>
+      <select class="garment">
+        <option>Shalwar Qameez</option>
+        <option>Waistcoat</option>
+        <option>Pant Shirt</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <h3>Measurements (Inches)</h3>
+    ${measurementHTML}
+    <h3>Additional Options</h3>
+    <div class="option-row">
+      <div class="option-item">
+        <input type="checkbox" data-field="frontPocket"
+          ${String(prefill.frontPocket || 'No') === 'Yes' ? 'checked' : ''}>
+        <label>فرنٹ پاکٹ</label>
+      </div>
+      <div class="option-item">
+        <input type="checkbox" data-field="shalwarPocket"
+          ${String(prefill.shalwarPocket || 'No') === 'Yes' ? 'checked' : ''}>
+        <label>شلوار پاکٹ</label>
+      </div>
+      <div class="option-item side-count">
+        <label>سائیڈ پاکٹ تعداد</label>
+        <input type="number" min="0" step="1" data-field="sidePocketQty"
+          value="${esc(prefill.sidePocketQty ?? '')}">
+      </div>
+    </div>
+    <div class="option-row">
+      <div class="option-item">
+        <input type="checkbox" data-field="collar"
+          ${String(prefill.collar || 'No') === 'Yes' ? 'checked' : ''}>
+        <label>کالر</label>
+      </div>
+      <div class="option-item">
+        <input type="checkbox" data-field="ban"
+          ${String(prefill.ban || 'No') === 'Yes' ? 'checked' : ''}>
+        <label>بین</label>
+      </div>
+    </div>
+    <div class="option-row">
+      <div class="option-item">
+        <input type="checkbox" data-field="cuff"
+          ${String(prefill.cuff || 'No') === 'Yes' ? 'checked' : ''}>
+        <label>کف</label>
+      </div>
+      <div class="option-item">
+        <input type="checkbox" data-field="plate"
+          ${String(prefill.plate || 'No') === 'Yes' ? 'checked' : ''}>
+        <label>پلیٹ</label>
+      </div>
+    </div>
+    <div class="measure-field">
+      <label>Detail</label>
+      <input type="text" data-field="detail" value="${esc(prefill.detail ?? '')}"
+        placeholder="Enter additional details">
+    </div>
+    <div class="actions">
+      <button class="btn red" onclick="removeItem(${id})">Remove Suit</button>
+    </div>
+  `;
+
+  document.getElementById('items').appendChild(box);
+}
+
+function removeItem(id){
+  const box = document.getElementById('item'+id);
+  if(box) box.remove();
+}
+
+function collectItems(){
+  return [...document.querySelectorAll('#items .measure-card')].map(box=>{
+    const measurements = {};
+    box.querySelectorAll('[data-field]').forEach(el=>{
+      const key = el.dataset.field;
+      measurements[key] = el.type === 'checkbox'
+        ? (el.checked ? 'Yes' : 'No')
+        : el.value.trim();
+    });
+    return {
+      garmentType:box.querySelector('.garment').value,
+      measurements
+    };
+  });
+}
+
+function usePreviousFromHistory(){
+  if(!latestPreviousValues) return;
+  let first = document.querySelector('.measure-card');
+  if(!first){
+    addItem();
+    first = document.querySelector('.measure-card');
+  }
+  Object.keys(latestPreviousValues).forEach(k=>{
+    const el = first.querySelector(`[data-field="${k}"]`);
+    if(!el) return;
+    if(el.type === 'checkbox') el.checked = String(latestPreviousValues[k]) === 'Yes';
+    else el.value = latestPreviousValues[k] ?? '';
+  });
+  alert('Previous measurements loaded into Suit 1.');
+}
+
+function searchNow(){
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(()=>{
+    const q = document.getElementById('searchBox').value.trim();
+    if(!q){
+      document.getElementById('searchResults').innerHTML = 'Search an existing customer.';
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(showSearchResults)
+      .withFailureHandler(showError)
+      .searchCustomer(q);
+  },350);
+}
+
+function showSearchResults(res){
+  const el = document.getElementById('searchResults');
+  if(!res.customers.length && !res.orders.length){
+    el.innerHTML = '<span class="muted">No record found. You can enter a new customer.</span>';
+    return;
+  }
+  el.innerHTML = res.customers.map(c=>`
+    <div class="card">
+      <b>${esc(c.name)}</b><br>${esc(c.phone)}
+      <div class="actions">
+        <button class="btn gold" onclick="selectCustomer('${esc(c.id)}')">Select Customer</button>
+      </div>
+    </div>
+  `).join('') + res.orders.map(o=>`
+    <div class="card">
+      Order: <b>${esc(o.id)}</b> | ${esc(o.status)} | Balance Rs. ${o.remaining}
+    </div>
+  `).join('');
+}
+
+function selectCustomer(id){
+  google.script.run
+    .withSuccessHandler(res=>{
+      document.getElementById('customerName').value = res.customer.name;
+      document.getElementById('customerPhone').value = res.customer.phone;
+      const latest = res.measurements[0];
+      latestPreviousValues = latest ? latest.values : null;
+
+      let html = '<div class="result"><b>Previous Orders & Measurements</b>';
+      if(res.orders.length){
+        html += '<p>' + res.orders.map(o=>
+          `${esc(o.id)} — ${esc(o.orderDate)} — ${esc(o.status)} — Balance Rs. ${o.remaining}`
+        ).join('<br>') + '</p>';
+      }else html += '<p>No previous orders.</p>';
+
+      if(latest){
+        html += `<p>Latest measurement date: ${esc(latest.date)}</p>
+          <button class="btn gold" onclick="usePreviousFromHistory()">Use Previous Measurement</button>`;
+      }else html += '<p>No previous measurements found.</p>';
+
+      html += '</div>';
+      document.getElementById('historyBox').innerHTML = html;
+    })
+    .withFailureHandler(showError)
+    .getCustomerHistory(id);
+}
+
+function saveNewOrder(){
+  const data = {
+    name:document.getElementById('customerName').value.trim(),
+    phone:document.getElementById('customerPhone').value.trim(),
+    orderDate:document.getElementById('orderDate').value,
+    deliveryDate:document.getElementById('deliveryDate').value,
+    totalAmount:document.getElementById('totalAmount').value,
+    receivedAmount:document.getElementById('receivedAmount').value,
+    items:collectItems()
+  };
+
+  if(!data.name || !data.deliveryDate || !data.items.length){
+    alert('Customer name, delivery date and at least one suit are required.');
+    return;
+  }
+
+  const btn = document.getElementById('saveOrderBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+
+  google.script.run
+    .withSuccessHandler(res=>{
+      btn.disabled = false;
+      btn.textContent = 'Save New Order';
+
+      if(!res || !res.orderId){
+        alert('Order details were not returned.');
+        return;
+      }
+
+      lastSavedOrder = {
+        ...res,
+        phone:res.phone || data.phone,
+        customerName:res.customerName || data.name,
+        deliveryDate:res.deliveryDate || data.deliveryDate,
+        suits:res.suits ?? data.items.length
+      };
+
+      const message = res.queued
+        ? '<b>Order saved on this device. It is waiting for internet sync.</b>'
+        : '<b>Order Saved Successfully</b>';
+
+      document.getElementById('saveMessage').innerHTML = `
+        <div class="result">
+          ${message}<br>
+          Order No: ${esc(lastSavedOrder.orderId)}<br>
+          Total: Rs. ${lastSavedOrder.total}<br>
+          Received: Rs. ${lastSavedOrder.received}<br>
+          Remaining: Rs. ${lastSavedOrder.remaining}
+          ${res.queued ? '' : `
+            <div class="actions">
+              <button class="btn green" onclick="sendSavedOrderWhatsApp()">WhatsApp Order Message</button>
+            </div>`}
+        </div>`;
+      if(!res.queued) loadPending();
+    })
+    .withFailureHandler(err=>{
+      btn.disabled = false;
+      btn.textContent = 'Save New Order';
+      showError(err);
+    })
+    .saveOrder(data);
+}
+
+function sendSavedOrderWhatsApp(){
+  if(!lastSavedOrder){
+    alert('Order details not found. Please save the order again.');
+    return;
+  }
+  const r = lastSavedOrder;
+  if(r.queued || r.orderId === 'WAITING-FOR-SYNC'){
+    alert('This order has not synced yet. WhatsApp message will be available after syncing.');
+    return;
+  }
+  if(!r.phone){
+    alert('Customer phone number is missing.');
+    return;
+  }
+  const p = String(r.phone).replace(/\D/g,'');
+  let number = p;
+  if(number.startsWith('0')) number = '92' + number.substring(1);
+  else if(number.length === 10 && number.startsWith('3')) number = '92' + number;
+  if(!number.startsWith('92') || number.length !== 12){
+    alert('Invalid mobile number: ' + r.phone);
+    return;
+  }
+  const message =
+    `Dear ${r.customerName}, your order has been received at KingsMan Tailor Shop.\n` +
+    `Order No: ${r.orderId}\nSuits: ${r.suits}\nTotal: Rs. ${r.total}\n` +
+    `Received: Rs. ${r.received}\nBalance: Rs. ${r.remaining}\n` +
+    `Delivery: ${r.deliveryDate}\nThank you.`;
+  const newTab = window.open('https://wa.me/' + number + '?text=' +
+    encodeURIComponent(message),'_blank');
+  if(!newTab) alert('WhatsApp popup blocked. Please allow pop-ups.');
+}
+
+function loadPending(){
+  document.getElementById('pendingList').innerHTML = 'Loading orders...';
+  google.script.run
+    .withSuccessHandler(list=>{
+      if(!list.length){
+        document.getElementById('pendingList').innerHTML = 'No pending orders.';
+        document.getElementById('pendingDetails').innerHTML = '';
+        return;
+      }
+      document.getElementById('pendingList').innerHTML = list.map(o=>`
+        <div class="order-chip ${selectedPendingId===o.id?'selected':''}"
+          onclick="selectPendingOrder('${esc(o.id)}')">
+          <b>${esc(o.name)}</b>
+          <span class="chip-line">Order No: ${esc(o.id)}</span>
+          <span class="chip-line">Order Date: ${esc(o.orderDate || '')}</span>
+          <span class="chip-line">Delivery Date: ${esc(o.deliveryDate)}</span>
+          <span class="chip-status">${esc(o.status)}</span>
+          <span class="chip-balance">Balance: Rs. ${o.remaining}</span>
+        </div>`).join('');
+      if(selectedPendingId && list.some(o=>o.id===selectedPendingId)){
+        selectPendingOrder(selectedPendingId);
+      }else{
+        document.getElementById('pendingDetails').innerHTML =
+          '<p class="muted">Select an order above to view its details and measurements.</p>';
+      }
+    })
+    .withFailureHandler(showError)
+    .getPendingOrders();
+}
+
+function selectPendingOrder(id){
+  selectedPendingId = id;
+  google.script.run
+    .withSuccessHandler(showPendingDetails)
+    .withFailureHandler(showError)
+    .getOrderDetails(id);
+}
+
+function measurementRows(m){
+  const labels = [
+    ['qameez','قمیض'],['tera','تیرا'],['gala','گلا'],
+    ['collarBan','کالر / بین'],['lambai','لمبائی'],
+    ['chati','چھاتی'],['kamar','کمر'],['ghera','گھیرا'],
+    ['pockets','پاکٹس'],['shalwar','شلوار'],['paincha','پائنچہ']
+  ];
+  let html = labels.map(([key,label])=>`
+    <div class="detail-measure"><span>${label}</span><b>${esc(m[key] ?? '')}</b></div>
+  `).join('');
+  const options = [
+    ['frontPocket','فرنٹ پاکٹ'],['shalwarPocket','شلوار پاکٹ'],
+    ['sidePocketQty','سائیڈ پاکٹ تعداد'],['collar','کالر'],
+    ['ban','بین'],['cuff','کف'],['plate','پلیٹ']
+  ];
+  options.forEach(([key,label])=>{
+    const value = String(m[key] ?? '').trim();
+    if(key === 'sidePocketQty'){
+      if(value !== '' && Number(value) > 0){
+        html += `<div class="detail-measure"><span>${label}</span><b>${esc(value)}</b></div>`;
+      }
+    }else if(value === 'Yes'){
+      html += `<div class="detail-measure"><span>${label}</span><b>✓</b></div>`;
+    }
+  });
+  if(String(m.detail ?? '').trim() !== ''){
+    html += `<div class="detail-measure"><span>Detail</span><b>${esc(m.detail)}</b></div>`;
+  }
+  return html;
+}
+
+function showPendingDetails(res){
+  const o = res.order;
+  const c = res.customer;
+  let html = `
+    <div class="card">
+      <h2>Order Details</h2>
+      <b>Customer:</b> ${esc(c.name)}<br>
+      <b>Mobile:</b> ${esc(c.phone)}<br>
+      <b>Order No:</b> ${esc(o.id)}<br>
+      <b>Order Date:</b> ${esc(o.orderDate)}<br>
+      <b>Delivery Date:</b> ${esc(o.deliveryDate)}<br>
+      <b>Suit Count:</b> ${o.suits}<br>
+      <b>Total:</b> Rs. ${o.total}<br>
+      <b>Received:</b> Rs. ${o.received}<br>
+      <b>Balance:</b> Rs. ${o.remaining}<br>
+      <b>Status:</b> ${esc(o.status)}
+    </div>`;
+  res.items.forEach((item,index)=>{
+    html += `<div class="measure-card"><h3>Suit ${index+1} — ${esc(item.garmentType)}</h3>
+      ${measurementRows(item.measurements)}</div>`;
+  });
+  html += `
+    <div class="actions">
+      <button class="btn gold" onclick="setStatus('${esc(o.id)}','Ready')">Mark Ready</button>
+      <button class="btn green" onclick="setStatus('${esc(o.id)}','Delivered')">Delivered</button>
+      <button class="btn" onclick="takePayment('${esc(o.id)}')">Receive Payment</button>
+      <button class="btn" onclick="sendWhatsApp(
+        ${JSON.stringify(c.phone)},${JSON.stringify(o.id)},${JSON.stringify(c.name)},
+        ${o.suits},${o.total},${o.received},${o.remaining},
+        ${JSON.stringify(o.deliveryDate)},'ready')">WhatsApp Ready Message</button>
+    </div>`;
+  document.getElementById('pendingDetails').innerHTML = html;
+}
+
+function setStatus(id,status){
+  google.script.run
+    .withSuccessHandler(res=>{
+      if(res.queued){
+        alert('Status change saved on this device. It will sync when internet returns.');
+      }else if(status === 'Ready'){
+        sendWhatsApp(res.phone,res.orderId,res.name,
+          res.suits,0,0,res.remaining,res.deliveryDate,'ready');
+      }
+      selectedPendingId = id;
+      loadPending();
+    })
+    .withFailureHandler(showError)
+    .changeOrderStatus(id,status);
+}
+
+function takePayment(id){
+  const amount = prompt('Payment received (Rs.):');
+  if(amount === null) return;
+  google.script.run
+    .withSuccessHandler(res=>{
+      alert(res.queued
+        ? 'Payment saved on this device. It will sync when internet returns.'
+        : 'Payment saved. Remaining balance: Rs. ' + res.remaining);
+      selectedPendingId = id;
+      loadPending();
+    })
+    .withFailureHandler(showError)
+    .addPayment(id,amount,'');
+}
+
+function loadSummary(){
+  const f = document.getElementById('fromDate').value;
+  const t = document.getElementById('toDate').value;
+  if(!f || !t){
+    alert('Select From and To dates.');
+    return;
+  }
+  if(f > t){
+    alert('From Date cannot be after To Date.');
+    return;
+  }
+  document.getElementById('summaryResult').innerHTML =
+    '<p class="muted">Loading summary...</p>';
+
+  google.script.run
+    .withSuccessHandler(s=>{
+      currentArrears = s.arrears || [];
+      const searchBox = document.getElementById('arrearsSearch');
+      if(searchBox) searchBox.value = '';
+
+      document.getElementById('summaryResult').innerHTML = `
+        <h3>Business Overview</h3>
+        <div class="statgrid">
+          <div class="stat"><span>Orders Booked</span><b>${s.orderCount}</b></div>
+          <div class="stat"><span>Orders Delivered</span><b>${s.deliveredOrders}</b></div>
+          <div class="stat"><span>Total Value</span><b>Rs. ${s.orderValue}</b></div>
+          <div class="stat"><span>Payment Received</span><b>Rs. ${s.receivedInPeriod}</b></div>
+        </div>
+        <div class="arrears-section">
+          <h3>Delivered Orders — Payment Arrears</h3>
+          <div class="stat">
+            <span>Total Outstanding from Delivered Orders</span>
+            <b>Rs. ${s.arrearsTotal || 0}</b>
+          </div>
+          <div id="arrearsList"></div>
+        </div>`;
+      filterArrears();
+    })
+    .withFailureHandler(showError)
+    .getSummary(f,t);
+}
+
+function filterArrears(){
+  const box = document.getElementById('arrearsSearch');
+  const list = document.getElementById('arrearsList');
+  if(!list) return;
+  const query = String(box ? box.value : '').trim().toLowerCase();
+  const digits = query.replace(/\D/g,'');
+  const filtered = currentArrears.filter(a=>{
+    const name = String(a.name || '').toLowerCase();
+    const phone = String(a.phone || '').toLowerCase();
+    const phoneDigits = phone.replace(/\D/g,'');
+    return !query || name.includes(query) || phone.includes(query) ||
+      (digits && phoneDigits.includes(digits));
+  });
+  if(!filtered.length){
+    list.innerHTML = '<p class="muted">No delivered order with pending payment found.</p>';
+    return;
+  }
+  list.innerHTML = filtered.map((a,index)=>`
+    <div class="arrears-card">
+      <b>${esc(a.name)}</b>
+      <div class="arrears-row"><span>Contact Number</span><strong>${esc(a.phone)}</strong></div>
+      <div class="arrears-row"><span>Order Number</span><strong>${esc(a.orderId)}</strong></div>
+      <div class="arrears-row"><span>Order Date</span><strong>${esc(a.orderDate)}</strong></div>
+      <div class="arrears-row"><span>Collection Date</span><strong>${esc(a.collectionDate)}</strong></div>
+      <div class="arrears-amount">Pending Payment: Rs. ${a.pending}</div>
+      <div class="arrears-payment">
+        <div class="field">
+          <label for="arrearsPay${index}">Payment Received (Rs.)</label>
+          <input id="arrearsPay${index}" type="number" min="1" max="${a.pending}" step="0.01" inputmode="decimal" placeholder="Enter amount">
+        </div>
+        <button class="btn green" onclick="receiveArrearsPayment('${esc(a.orderId)}','arrearsPay${index}')">Receive Payment</button>
+      </div>
+    </div>`).join('');
+}
+
+function receiveArrearsPayment(orderId,inputId){
+  const input = document.getElementById(inputId);
+  const amount = Number(input ? input.value : 0);
+  if(!Number.isFinite(amount) || amount <= 0){
+    alert('Please enter a valid payment amount.');
+    return;
+  }
+  const record = currentArrears.find(a=>a.orderId === orderId);
+  if(!record){
+    alert('Payment record not found. Please load Summary again.');
+    return;
+  }
+  if(amount > Number(record.pending)){
+    alert('Payment cannot be greater than pending balance Rs. ' + record.pending);
+    return;
+  }
+  google.script.run
+    .withSuccessHandler(res=>{
+      alert(res.queued
+        ? 'Payment saved on this device. It will sync when internet returns.'
+        : 'Payment saved successfully. Remaining balance: Rs. ' + res.remaining +
+          '. Press Show Summary to refresh the list.');
+      if(input) input.value = '';
+    })
+    .withFailureHandler(showError)
+    .addPayment(orderId,amount,'Payment received from Summary');
+}
+
+function showError(e){
+  alert(e && e.message ? e.message : e);
+}
+
+/* WhatsApp helper retained for your existing HTML. */
+function sendWhatsApp(phone,orderId,name,suits,total,received,remaining,deliveryDate,type){
+  const p = String(phone || '').replace(/\D/g,'');
+  let number = p;
+  if(number.startsWith('0')) number = '92' + number.substring(1);
+  else if(number.length === 10 && number.startsWith('3')) number = '92' + number;
+  if(!number.startsWith('92') || number.length !== 12){
+    alert('Invalid mobile number: ' + phone);
+    return;
+  }
+  const message =
+    `Dear ${name}, your order at KingsMan Tailor Shop is ${type === 'ready' ? 'ready' : 'updated'}.\n` +
+    `Order No: ${orderId}\nSuits: ${suits}\nDelivery: ${deliveryDate}\n` +
+    `Balance: Rs. ${remaining}\nThank you.`;
+  window.open('https://wa.me/' + number + '?text=' +
+    encodeURIComponent(message),'_blank');
+}
+
+/* Start offline database and automatic syncing. */
+openDB().then(async()=>{
+  updateSyncStatus();
+  await initPinAuth();
+}).catch(showError);
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("Service Worker:", error));
+  });
+}
+</script>
+</body>
+</html>
+
+<nav>
+  <button class="active" onclick="showTab('new',this)">New Order</button>
+  <button onclick="showTab('pending',this)">Pending Orders</button>
+  <button onclick="showTab('summary',this)">Summary</button>
+</nav>
+
+<main>
+
+<!-- NEW ORDER -->
+<section id="new" class="panel active">
+
+<h2>Customer Search</h2>
+
+<div class="form-column">
+  <div class="field">
+    <label>Order Number / Customer Name / Mobile</label>
+    <input id="searchBox" oninput="searchNow()">
+  </div>
+  <div id="searchResults" class="muted">Search an existing customer.</div>
+  <div id="historyBox"></div>
+
+  <h2 style="margin-top:20px">New Order</h2>
+
+  <div class="field">
+    <label>Customer Name *</label>
+    <input id="customerName">
+  </div>
+
+  <div class="field">
+    <label>Mobile Number</label>
+    <input id="customerPhone" inputmode="tel">
+  </div>
+
+  <div class="field">
+    <label>Order Date</label>
+    <input id="orderDate" type="date">
+  </div>
+
+  <div class="field">
+    <label>Delivery Date *</label>
+    <input id="deliveryDate" type="date">
+  </div>
+
+  <div id="items"></div>
+
+  <div class="actions">
+    <button class="btn gold" onclick="addItem()">+ Add Another Suit</button>
+  </div>
+
+  <h3>Payment Details</h3>
+
+  <div class="field">
+    <label>Total Payment (Rs.)</label>
+    <input id="totalAmount" type="number" min="0" value="0">
+  </div>
+
+  <div class="field">
+    <label>Received Payment (Rs.)</label>
+    <input id="receivedAmount" type="number" min="0" value="0">
+  </div>
+
+  <div class="actions">
+    <button class="btn green" id="saveOrderBtn" onclick="saveNewOrder()">Save New Order</button>
+  </div>
+
+  <div id="saveMessage"></div>
+</div>
+</section>
+
+<!-- PENDING ORDERS -->
+<section id="pending" class="panel">
+  <h2>Pending / Ready Orders</h2>
+
+  <div class="actions">
+    <button class="btn gold" onclick="loadPending()">Refresh Orders</button>
+  </div>
+
+  <h3>Customer Orders</h3>
+  <div id="pendingList" class="horizontal-list"></div>
+
+  <div id="pendingDetails">
+    <p class="muted">Select a customer order to view its details and measurements.</p>
+  </div>
+</section>
+
+<!-- SUMMARY -->
+<section id="summary" class="panel">
+  <h2>Business Summary</h2>
+
+  <div class="form-column">
+    <div class="field">
+      <label>From Date</label>
+      <input id="fromDate" type="date">
+    </div>
+
+    <div class="field">
+      <label>To Date</label>
+      <input id="toDate" type="date">
+    </div>
+
+    <div class="actions">
+      <button class="btn gold" onclick="loadSummary()">Show Summary</button>
+    </div>
+  </div>
+
+  <h3>Search Delivered Orders with Pending Payment</h3>
+  <div class="field">
+    <label>Search by Customer Name or Contact Number</label>
+    <input id="arrearsSearch" type="search" placeholder="Enter customer name or mobile number" oninput="filterArrears()">
+  </div>
+  <div id="summaryResult"></div>
+  <p class="muted">
+    Delivered suits are counted by delivery date.
+    Payments are counted by actual payment date.
+    Arrears lists delivered orders that still have an unpaid balance.
+    After receiving a payment, press Show Summary again to refresh the balance.
+  </p>
+</section>
+
+</main>
+
+<script>
+const API_URL = 'https://crimson-mode-c1a3.furqangoraya195m.workers.dev/';
+
+const fields = [
+  ['qameez','قمیض'], ['tera','تیرا'], ['gala','گلا'],
+  ['collarBan','کالر / بین'], ['lambai','لمبائی'],
+  ['chati','چھاتی'], ['kamar','کمر'], ['ghera','گھیرا'],
+  ['pockets','پاکٹس'], ['shalwar','شلوار'], ['paincha','پائنچہ']
+];
+
+let itemCount = 0;
+let searchTimer = null;
+let latestPreviousValues = null;
+let selectedPendingId = null;
+let currentArrears = [];
+let lastSavedOrder = null;
+
+/* ---------- LOCAL DATABASE ---------- */
+
+const DB_NAME = 'KingsManOfflineDB';
+const DB_VERSION = 2;
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const request = indexedDB.open(DB_NAME,DB_VERSION);
+
+request.onupgradeneeded = ()=>{
+  const db = request.result;
+
+  if(!db.objectStoreNames.contains('queue')){
+    db.createObjectStore('queue',{keyPath:'requestId'});
+  }
+
+  if(!db.objectStoreNames.contains('cache')){
+    db.createObjectStore('cache',{keyPath:'key'});
+  }
+
+  if(!db.objectStoreNames.contains('businessData')){
+    db.createObjectStore('businessData',{keyPath:'id'});
+  }
+};
+
+    request.onsuccess = ()=>resolve(request.result);
+    request.onerror = ()=>reject(request.error);
+  });
+}
+
+async function dbPut(storeName,value){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(storeName,'readwrite');
+    tx.objectStore(storeName).put(value);
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
+
+async function dbGet(storeName,key){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const request = db.transaction(storeName,'readonly')
+      .objectStore(storeName).get(key);
+    request.onsuccess = ()=>resolve(request.result);
+    request.onerror = ()=>reject(request.error);
+  });
+}
+
+async function dbAll(storeName){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const request = db.transaction(storeName,'readonly')
+      .objectStore(storeName).getAll();
+    request.onsuccess = ()=>resolve(request.result || []);
+    request.onerror = ()=>reject(request.error);
+  });
+}
+
+async function dbDelete(storeName,key){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(storeName,'readwrite');
+    tx.objectStore(storeName).delete(key);
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
+
+/* ---------- COMPLETE OFFLINE BUSINESS DATABASE ---------- */
+
+async function saveBusinessData(data){
+  await dbPut('businessData',{
+    id:'FULL_DATABASE',
+    data:data,
+    downloadedAt:Date.now()
+  });
+}
+
+async function getBusinessData(){
+  const saved = await dbGet('businessData','FULL_DATABASE');
+  return saved ? saved.data : null;
+}
+
+let businessSyncRunning = false;
+
+
+
+async function syncBusinessData(){
+  if(businessSyncRunning || !navigator.onLine ||
+     !localStorage.getItem('KM_SESSION_TOKEN')) return;
+
+  businessSyncRunning = true;
+
+  try{
+    updateConnectionStatus('Downloading complete business database...');
+
+    const data = await apiRequest('getOfflineData',{});
+
+    if(!data ||
+       !Array.isArray(data.customers) ||
+       !Array.isArray(data.orders) ||
+       !Array.isArray(data.measurements) ||
+       !Array.isArray(data.orderItems) ||
+       !Array.isArray(data.payments)){
+      throw new Error('Invalid or incomplete database download.');
+    }
+
+    await saveBusinessData(data);
+
+    updateConnectionStatus(
+      'ONLINE — Complete database saved on this device.'
+    );
+
+    console.log('KingsMan offline database downloaded:', {
+      customers: data.customers.length,
+      orders: data.orders.length,
+      measurements: data.measurements.length,
+      orderItems: data.orderItems.length,
+      payments: data.payments.length
+    });
+
+  }catch(error){
+    console.error('Full database download failed:',error);
+    updateConnectionStatus(
+      'ONLINE — Using saved device data. Database download failed.'
+    );
+  }finally{
+    businessSyncRunning = false;
+    updateSyncStatus();
+  }
+}
+
+/* ---------- SEPARATE DEVICE DOWNLOADS ---------- */
+
+async function saveSeparateData(id,data){
+  await dbPut('businessData',{
+    id:id,
+    data:data,
+    downloadedAt:Date.now()
+  });
+}
+
+async function getSeparateData(id){
+  const item = await dbGet('businessData',id);
+  return item ? item.data : null;
+}
+
+
+async function downloadCustomers(btn){
+  btn.disabled = true;
+  btn.textContent = 'DOWNLOADING...';
+
+  try{
+    if(!navigator.onLine) throw new Error('Internet connection required.');
+
+    const db = await apiRequest('getOfflineData',{});
+
+    if(!Array.isArray(db.customers)){
+      throw new Error('Customer data is not available.');
+    }
+
+    await saveSeparateData('CUSTOMERS',db.customers);
+    alert('Customers downloaded successfully: ' + db.customers.length);
+  }catch(e){
+    alert(e.message || 'Customer download failed.');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = 'DOWNLOAD CUSTOMERS';
+  }
+}
+
+async function downloadPendingOrders(btn){
+  btn.disabled = true;
+  btn.textContent = 'DOWNLOADING...';
+
+  try{
+    if(!navigator.onLine) throw new Error('Internet connection required.');
+
+    const db = await apiRequest('getOfflineData',{});
+
+    if(!Array.isArray(db.orders) ||
+       !Array.isArray(db.orderItems) ||
+       !Array.isArray(db.measurements)){
+      throw new Error('Order data is incomplete.');
+    }
+
+    const pending = db.orders.filter(o => o.status !== 'Delivered');
+    const pendingIds = new Set(pending.map(o => o.id));
+
+    const orderItems = db.orderItems.filter(item =>
+      pendingIds.has(item.orderId)
+    );
+
+    const measurementIds = new Set(orderItems.map(item => item.measurementId));
+
+    const measurements = db.measurements.filter(m =>
+      measurementIds.has(m.id)
+    );
+
+    await saveSeparateData('PENDING_ORDERS',{
+      orders:pending,
+      orderItems:orderItems,
+      measurements:measurements,
+      downloadedAt:Date.now()
+    });
+
+    alert('Pending / Ready Orders downloaded: ' + pending.length);
+  }catch(e){
+    alert(e.message || 'Pending orders download failed.');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = 'DOWNLOAD PENDING ORDERS';
+  }
+}
+
+async function downloadSummary(btn){
+  const from = document.getElementById('fromDate').value;
+  const to = document.getElementById('toDate').value;
+
+  if(!from || !to){
+    alert('Please select From Date and To Date in Summary first.');
+    return;
+  }
+
+  if(from > to){
+    alert('From Date cannot be after To Date.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'DOWNLOADING...';
+
+  try{
+    if(!navigator.onLine) throw new Error('Internet connection required.');
+
+    const result = await apiRequest('getSummary',{
+      fromDate:from,
+      toDate:to
+    });
+
+    await saveSeparateData('SUMMARY',{
+      fromDate:from,
+      toDate:to,
+      result:result,
+      downloadedAt:Date.now()
+    });
+
+    alert('Summary downloaded and saved on this device.');
+  }catch(e){
+    alert(e.message || 'Summary download failed.');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = 'DOWNLOAD SUMMARY';
+  }
+}
+
+/* ---------- LOGOUT WITHOUT DELETING DEVICE DATA ---------- */
+
+function logoutKingsMan(){
+  if(!confirm('Logout from KingsMan? Saved device data will remain available.')) return;
+
+  localStorage.removeItem('KM_SESSION_TOKEN');
+  localStorage.removeItem('KM_DEVICE_AUTH');
+
+  document.body.classList.remove('authenticated');
+
+  document.getElementById('pinGate').style.display = 'flex';
+  document.getElementById('changePinBtn').style.display = 'none';
+  document.getElementById('logoutBtn').style.display = 'none';
+  document.getElementById('downloadPanel').style.display = 'none';
+
+  showPinGate(false);
+  document.getElementById('pinMessage').textContent =
+    'Logged out. Your downloaded data remains saved on this device.';
+}
+function localOfflineAction(action,data,db){
+  const customers = db.customers || [];
+  const orders = db.orders || [];
+  const measurements = db.measurements || [];
+  const items = db.orderItems || [];
+  const payments = db.payments || [];
+
+  if(action === 'searchCustomer'){
+    const q = String(data.query || '').trim().toLowerCase();
+    if(!q) return {customers:[],orders:[]};
+
+    const matched = customers.filter(c =>
+      String(c.name).toLowerCase().includes(q) ||
+      String(c.phone).toLowerCase().includes(q)
+    );
+
+    const matchedOrders = orders.filter(o =>
+      String(o.id).toLowerCase().includes(q)
+    );
+
+    const ids = new Set(matched.map(c=>c.id));
+    matchedOrders.forEach(o=>ids.add(o.customerId));
+
+    return {
+      customers:customers.filter(c=>ids.has(c.id)).slice(0,30),
+      orders:orders.filter(o=>ids.has(o.customerId) ||
+        String(o.id).toLowerCase().includes(q))
+        .sort((a,b)=>b.orderDate.localeCompare(a.orderDate))
+        .slice(0,50)
+    };
+  }
+
+  if(action === 'getCustomerHistory'){
+    const c = customers.find(x=>x.id === data.customerId);
+    if(!c) throw new Error('Customer not found in saved device data.');
+
+    return {
+      customer:c,
+      measurements:measurements
+        .filter(m=>m.customerId===c.id).reverse(),
+      orders:orders
+        .filter(o=>o.customerId===c.id).reverse()
+    };
+  }
+
+  if(action === 'getPendingOrders'){
+    return orders.filter(o=>o.status !== 'Delivered')
+      .sort((a,b)=>a.deliveryDate.localeCompare(b.deliveryDate));
+  }
+
+  if(action === 'getOrderDetails'){
+    const o = orders.find(x=>x.id===data.orderId);
+    if(!o) throw new Error('Order not found in saved device data.');
+
+    return {
+      order:o,
+      customer:{
+        name:o.name,
+        phone:o.phone
+      },
+      items:items.filter(x=>x.orderId===o.id).map(x=>({
+        itemNo:x.itemNo,
+        garmentType:x.garmentType,
+        measurements:x.measurements || {}
+      }))
+    };
+  }
+
+  if(action === 'getSummary'){
+    const from = data.fromDate;
+    const to = data.toDate;
+
+    const delivered = orders.filter(o =>
+      o.status==='Delivered' &&
+      o.deliveryDate>=from && o.deliveryDate<=to
+    );
+
+    const periodOrders = orders.filter(o =>
+      o.orderDate>=from && o.orderDate<=to
+    );
+
+    const received = payments.filter(p =>
+      p.paymentDate>=from && p.paymentDate<=to
+    ).reduce((sum,p)=>sum+Number(p.amount||0),0);
+
+    const pendingOrders = orders.filter(o=>o.status!=='Delivered');
+
+    const arrears = orders
+      .filter(o=>o.status==='Delivered' && Number(o.remaining)>0)
+      .map(o=>({
+        orderId:o.id,
+        customerId:o.customerId,
+        name:o.name,
+        phone:o.phone,
+        pending:Number(o.remaining),
+        orderDate:o.orderDate,
+        collectionDate:o.deliveryDate
+      }))
+      .sort((a,b)=>a.name.localeCompare(b.name));
+
+    return {
+      deliveredSuits:delivered.reduce((s,o)=>s+Number(o.suits||0),0),
+      deliveredOrders:delivered.length,
+      orderCount:periodOrders.length,
+      orderValue:periodOrders.reduce((s,o)=>s+Number(o.total||0),0),
+      receivedInPeriod:received,
+      pendingBalanceAll:pendingOrders.reduce((s,o)=>s+Number(o.remaining||0),0),
+      pendingOrders:pendingOrders.length,
+      arrears,
+      arrearsTotal:arrears.reduce((s,a)=>s+Number(a.pending||0),0)
+    };
+  }
+
+  throw new Error('This feature is not available offline.');
+}
+
+window.addEventListener('online',()=>{
+  syncBusinessData();
+});
+
+function makeId(){
+  return 'KM-' + Date.now() + '-' +
+    Math.random().toString(36).slice(2,10);
+}
+
+/* ---------- CONNECTION STATUS ---------- */
+
+function updateConnectionStatus(message){
+  let el = document.getElementById('syncStatus');
+
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'syncStatus';
+    el.style.cssText =
+      'position:sticky;top:0;z-index:9999;padding:9px;text-align:center;font-weight:bold;background:#eee;color:#222;';
+    document.body.prepend(el);
+  }
+
+  el.textContent = message;
+}
+
+async function updateSyncStatus(){
+  const queue = await dbAll('queue');
+
+  if(!navigator.onLine){
+    updateConnectionStatus('OFFLINE — Your changes will be saved on this device.');
+  }else if(queue.length){
+    updateConnectionStatus('ONLINE — ' + queue.length + ' item(s) waiting to sync.');
+  }else{
+    updateConnectionStatus('ONLINE — All changes synced.');
+  }
+}
+
+/* ---------- API CONNECTION ---------- */
+
+function actionData(action,args){
+  switch(action){
+    case 'searchCustomer':
+      return {query:args[0]};
+    case 'getCustomerHistory':
+      return {customerId:args[0]};
+    case 'saveOrder':
+      return args[0] || {};
+    case 'getPendingOrders':
+      return {};
+    case 'getOrderDetails':
+      return {orderId:args[0]};
+    case 'changeOrderStatus':
+      return {orderId:args[0],status:args[1]};
+    case 'addPayment':
+      return {orderId:args[0],amount:args[1],note:args[2]};
+    case 'getSummary':
+      return {fromDate:args[0],toDate:args[1]};
+    default:
+      throw new Error('Unknown action: ' + action);
+  }
+}
+
+function isWriteAction(action){
+  return ['saveOrder','addPayment','changeOrderStatus'].includes(action);
+}
+
+function cacheKey(action,data){
+  return action + ':' + JSON.stringify(data);
+}
+
+
+async function apiRequest(action,data,requestId) {
+  const body = {
+    action,
+    data,
+    sessionToken:localStorage.getItem('KM_SESSION_TOKEN') || ''
+  };
+
+  if(requestId) body.requestId=requestId;
+
+  const response=await fetch(API_URL,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=UTF-8'},
+    body:JSON.stringify(body)
+  });
+
+  if(!response.ok) {
+    throw new Error('Server error: '+response.status);
+  }
+
+  const result=await response.json();
+
+  if(result && result.authRequired) {
+    localStorage.removeItem('KM_SESSION_TOKEN');
+    showPinGate(false);
+    throw new Error(result.error || 'Login required.');
+  }
+
+  if(result && result.success===false) {
+    throw new Error(result.error || 'Server rejected the request.');
+  }
+
+  return result;
+}
+
+async function saveCached(action,data,result){
+  await dbPut('cache',{
+    key:cacheKey(action,data),
+    value:result,
+    savedAt:Date.now()
+  });
+}
+
+async function getCached(action,data){
+  const item = await dbGet('cache',cacheKey(action,data));
+  return item ? item.value : null;
+}
+
+/* ---------- OFFLINE QUEUE ---------- */
+
+async function addToQueue(action,data){
+  const requestId = makeId();
+
+  await dbPut('queue',{
+    requestId,
+    action,
+    data,
+    createdAt:Date.now()
+  });
+
+  updateSyncStatus();
+
+  return requestId;
+}
+
+let syncing = false;
+
+async function syncQueue(){
+  if(syncing || !navigator.onLine) return;
+
+  syncing = true;
+
+  try{
+    const queue = (await dbAll('queue'))
+      .sort((a,b)=>a.createdAt-b.createdAt);
+
+    for(const item of queue){
+      try{
+        await apiRequest(item.action,item.data,item.requestId);
+        await dbDelete('queue',item.requestId);
+      }catch(error){
+        console.error('Sync stopped:',error);
+        break;
+      }
+    }
+  } finally {
+    syncing = false;
+
+    const remaining = await dbAll('queue');
+
+    if (navigator.onLine && remaining.length === 0) {
+      await syncBusinessData();
+    }
+
+    await updateSyncStatus();
+  }
+}
+
+window.addEventListener('online',syncQueue);
+window.addEventListener('offline',updateSyncStatus);
+
+/* ---------- GOOGLE SCRIPT COMPATIBILITY ---------- */
+/* This allows your existing functions to keep their structure. */
+
+async function applyLocalWrite(action, data, requestId) {
+  let db = await getBusinessData();
+
+  if (!db) {
+    db = {
+      customers: [],
+      orders: [],
+      measurements: [],
+      orderItems: [],
+      payments: []
+    };
+  }
+
+  db.customers = db.customers || [];
+  db.orders = db.orders || [];
+  db.measurements = db.measurements || [];
+  db.orderItems = db.orderItems || [];
+  db.payments = db.payments || [];
+
+  if (action === 'saveOrder') {
+    const phone = String(data.phone || '').replace(/\D/g, '');
+
+    let customer = db.customers.find(c =>
+      phone && String(c.phone || '').replace(/\D/g, '') === phone
+    );
+
+    if (!customer) {
+      customer = db.customers.find(c =>
+        String(c.name || '').trim().toLowerCase() ===
+        String(data.name || '').trim().toLowerCase()
+      );
+    }
+
+    if (!customer) {
+      customer = {
+        id: 'LOCAL-CUS-' + requestId,
+        name: data.name || '',
+        phone: data.phone || ''
+      };
+      db.customers.push(customer);
+    }
+
+    const orderId = 'LOCAL-' + requestId;
+    const total = Number(data.totalAmount || 0);
+    const received = Number(data.receivedAmount || 0);
+
+    db.orders.push({
+      id: orderId,
+      customerId: customer.id,
+      name: customer.name,
+      phone: customer.phone,
+      orderDate: data.orderDate || today(),
+      deliveryDate: data.deliveryDate || '',
+      suits: (data.items || []).length,
+      total,
+      received,
+      remaining: total - received,
+      status: 'Pending'
+    });
+
+    (data.items || []).forEach((item, index) => {
+      const measurements = item.measurements || {};
+      const measurementId = 'LOCAL-MEAS-' + requestId + '-' + index;
+
+      db.measurements.push({
+        id: measurementId,
+        customerId: customer.id,
+        date: today(),
+        values: measurements
+      });
+
+      db.orderItems.push({
+        id: 'LOCAL-ITEM-' + requestId + '-' + index,
+        orderId,
+        customerId: customer.id,
+        itemNo: index + 1,
+        measurementId,
+        garmentType: item.garmentType || 'Shalwar Qameez',
+        measurements
+      });
+    });
+
+    if (received > 0) {
+      db.payments.push({
+        id: 'LOCAL-PAY-' + requestId,
+        orderId,
+        customerId: customer.id,
+        paymentDate: data.orderDate || today(),
+        amount: received,
+        note: 'Initial payment'
+      });
+    }
+  }
+
+  if (action === 'addPayment') {
+    const order = db.orders.find(o => o.id === data.orderId);
+
+    if (order) {
+      const amount = Number(data.amount || 0);
+
+      order.received = Number(order.received || 0) + amount;
+      order.remaining = Number(order.total || 0) - order.received;
+
+      db.payments.push({
+        id: 'LOCAL-PAY-' + requestId,
+        orderId: order.id,
+        customerId: order.customerId,
+        paymentDate: today(),
+        amount,
+        note: data.note || ''
+      });
+    }
+  }
+
+  if (action === 'changeOrderStatus') {
+    const order = db.orders.find(o => o.id === data.orderId);
+    if (order) order.status = data.status;
+  }
+
+  await saveBusinessData(db);
+}
+
+
+function runAction(action,args,successHandler,failureHandler){
+  const data = actionData(action,args);
+
+  (async()=>{
+    try{
+      let result;
+
+      if(isWriteAction(action)){
+
+        const requestId = makeId();
+
+        if(!navigator.onLine){
+
+          await dbPut('queue',{
+            requestId,
+            action,
+            data,
+            createdAt:Date.now()
+          });
+
+          result = queuedResult(action,data);
+
+        }else{
+
+          try{
+
+            result = await apiRequest(action,data,requestId);
+
+            // Synchronize older queued actions first.
+            // Download the latest database afterwards.
+            await syncQueue();
+            await syncBusinessData();
+
+          }catch(error){
+
+            if(!navigator.onLine || error instanceof TypeError){
+
+              await dbPut('queue',{
+                requestId,
+                action,
+                data,
+                createdAt:Date.now()
+              });
+
+              result = queuedResult(action,data);
+
+            }else{
+              throw error;
+            }
+          }
+        }
+
+      }else{
+
+        if(!navigator.onLine){
+
+          const localDB = await getBusinessData();
+
+          if(!localDB){
+            throw new Error(
+              'No complete database is saved on this device. Connect to internet and login once.'
+            );
+          }
+
+          result = localOfflineAction(action,data,localDB);
+
+        }else{
+
+          try{
+
+            result = await apiRequest(action,data);
+
+            await saveCached(action,data,result);
+
+          }catch(error){
+
+            if(!navigator.onLine || error instanceof TypeError){
+
+              const localDB = await getBusinessData();
+
+              if(localDB){
+
+                result = localOfflineAction(action,data,localDB);
+
+              }else{
+
+                result = await getCached(action,data);
+
+                if(result === null){
+                  throw new Error(
+                    'No saved offline data is available.'
+                  );
+                }
+              }
+
+            }else{
+              throw error;
+            }
+          }
+        }
+      }
+
+      if(successHandler){
+        successHandler(result);
+      }
+
+      await updateSyncStatus();
+
+    }catch(error){
+
+      if(failureHandler){
+        failureHandler(error);
+      }else{
+        showError(error);
+      }
+    }
+
+  })();
+}
+
+function queuedResult(action,data){
+  if(action === 'saveOrder'){
+    return {
+      success:true,
+      queued:true,
+      orderId:'WAITING-FOR-SYNC',
+      customerName:data.name,
+      phone:data.phone,
+      total:Number(data.totalAmount || 0),
+      received:Number(data.receivedAmount || 0),
+      remaining:Number(data.totalAmount || 0) -
+        Number(data.receivedAmount || 0),
+      suits:(data.items || []).length,
+      deliveryDate:data.deliveryDate
+    };
+  }
+
+  if(action === 'addPayment'){
+    return {success:true,queued:true,remaining:null};
+  }
+
+  if(action === 'changeOrderStatus'){
+    return {
+      success:true,queued:true,
+      orderId:data.orderId,
+      status:data.status
+    };
+  }
+
+  return {success:true,queued:true};
+}
+
+window.google = window.google || {};
+window.google.script = window.google.script || {};
+
+window.google.script.run = new Proxy({},{
+  get(target,property){
+    if(property === 'withSuccessHandler'){
+      return handler=>new Proxy({
+        successHandler:handler,
+        failureHandler:null
+      },{
+        get(obj,key){
+          if(key === 'withSuccessHandler'){
+            return h=>new Proxy({
+              successHandler:h,
+              failureHandler:obj.failureHandler
+            },this);
+          }
+          if(key === 'withFailureHandler'){
+            return h=>new Proxy({
+              successHandler:obj.successHandler,
+              failureHandler:h
+            },this);
+          }
+          return (...args)=>runAction(
+            String(key),args,
+            obj.successHandler,obj.failureHandler
+          );
+        }
+      });
+    }
+
+    if(property === 'withFailureHandler'){
+      return handler=>new Proxy({
+        successHandler:null,
+        failureHandler:handler
+      },{
+        get(obj,key){
+          if(key === 'withSuccessHandler'){
+            return h=>new Proxy({
+              successHandler:h,
+              failureHandler:obj.failureHandler
+            },this);
+          }
+          if(key === 'withFailureHandler'){
+            return h=>new Proxy({
+              successHandler:obj.successHandler,
+              failureHandler:h
+            },this);
+          }
+          return (...args)=>runAction(
+            String(key),args,
+            obj.successHandler,obj.failureHandler
+          );
+        }
+      });
+    }
+
+    return (...args)=>runAction(String(property),args,null,null);
+  }
+});
+
+  
+/* ---------- SHARED PIN LOGIN ---------- */
+
+let pinMode='login';
+
+async function pinEndpoint(action,data) {
+  const response=await fetch(API_URL,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=UTF-8'},
+    body:JSON.stringify({
+      action,
+      data,
+      sessionToken:localStorage.getItem('KM_SESSION_TOKEN')||''
+    })
+  });
+
+  const result=await response.json();
+
+  if(!response.ok || result.success===false) {
+    throw new Error(result.error||'PIN request failed.');
+  }
+
+  return result;
+}
+
+function showPinGate(setup) {
+  document.body.classList.remove('authenticated');
+  document.getElementById('pinGate').style.display='flex';
+  document.getElementById('changePinBtn').style.display='none';
+  document.getElementById('logoutBtn').style.display='none';
+document.getElementById('downloadPanel').style.display='none';
   document.getElementById('pinOldWrap').style.display='none';
   document.getElementById('pinNewWrap').style.display='none';
   document.getElementById('pinCancel').style.display='none';
