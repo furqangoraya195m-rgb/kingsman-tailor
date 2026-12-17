@@ -600,15 +600,95 @@ function openDB(){
   });
 }
 
-async function dbPut(storeName,value){
+
+async function dbPut(storeName, value) {
   const db = await openDB();
-  return new Promise((resolve,reject)=>{
-    const tx = db.transaction(storeName,'readwrite');
-    tx.objectStore(storeName).put(value);
-    tx.oncomplete = ()=>resolve();
-    tx.onerror = ()=>reject(tx.error);
+
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      const keyPath = store.keyPath;
+
+      // Original record ko change kiye baghair copy banayein
+      const record = { ...value };
+
+      // Har store ki apni required key
+      let requiredKey;
+
+      if (storeName === 'queue') {
+        requiredKey = record.requestId;
+      } else if (
+        storeName === 'cache' ||
+        storeName === 'businessData'
+      ) {
+        requiredKey = record.key;
+      }
+
+      if (
+        requiredKey === undefined ||
+        requiredKey === null ||
+        requiredKey === ''
+      ) {
+        reject(new Error(
+          'Missing required key for IndexedDB store: ' + storeName
+        ));
+        return;
+      }
+
+      // Existing database ke keyPath ke mutabiq key set karein
+      if (typeof keyPath === 'string') {
+        const parts = keyPath.split('.');
+        let target = record;
+
+        for (let i = 0; i < parts.length - 1; i++) {
+          if (
+            !target[parts[i]] ||
+            typeof target[parts[i]] !== 'object'
+          ) {
+            target[parts[i]] = {};
+          }
+          target = target[parts[i]];
+        }
+
+        const lastPart = parts[parts.length - 1];
+
+        if (
+          target[lastPart] === undefined ||
+          target[lastPart] === null ||
+          target[lastPart] === ''
+        ) {
+          target[lastPart] = requiredKey;
+        }
+
+        store.put(record);
+
+      } else if (keyPath === null) {
+        // Agar store out-of-line key use karta hai
+        store.put(record, requiredKey);
+
+      } else {
+        reject(new Error(
+          'Unsupported IndexedDB keyPath in store: ' + storeName
+        ));
+        return;
+      }
+
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+
+    } catch (error) {
+      console.error('IndexedDB dbPut Error:', {
+        storeName,
+        value,
+        error
+      });
+      reject(error);
+    }
   });
 }
+
 
 async function dbGet(storeName,key){
   const db = await openDB();
