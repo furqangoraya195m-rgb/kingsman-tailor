@@ -1683,41 +1683,30 @@ function sendWhatsApp(
    PENDING ORDERS
 ========================================= */
 
-async function loadPending(){
 
-  document.getElementById("pendingList").innerHTML =
-    "Loading orders...";
+function loadPending(){
 
-  try{
-
-    let list;
-
-    if(navigator.onLine && sessionToken){
-
-      list = await api("getPendingOrders");
-
-    }else{
-
-      list = localOrders()
-        .filter(o=>String(o.status) !== "Delivered")
-        .map(o=>{
-          const c = localCustomers().find(x=>x.id === o.customerId) || {};
-          return {
-            ...o,
-            name:c.name || "",
-            phone:c.phone || ""
-          };
-        });
-
-    }
-
-    showPendingList(list);
-
-  }catch(e){
-
-    showError(e);
-
+  if(!offlineData){
+    document.getElementById("pendingList").innerHTML =
+      "Please download offline data first.";
+    return;
   }
+
+  const customers = localCustomers();
+
+  const list = localOrders()
+    .filter(o => String(o.status).trim().toLowerCase() !== "delivered")
+    .map(o => {
+      const c = customers.find(x => String(x.id) === String(o.customerId)) || {};
+
+      return {
+        ...o,
+        name: c.name || "",
+        phone: c.phone || ""
+      };
+    });
+
+  showPendingList(list);
 }
 
 function showPendingList(list){
