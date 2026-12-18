@@ -1616,7 +1616,7 @@ async function saveNewOrder(){
 
         <div class="actions">
           <button class="btn green" onclick="sendWhatsApp(
-            ${JSON.stringify(res.phone)},
+           ${JSON.stringify(res.phone || data.phone)},
             ${JSON.stringify(res.orderId)},
             ${JSON.stringify(res.customerName)},
             ${res.suits},
@@ -1663,6 +1663,7 @@ async function saveNewOrder(){
 ========================================= */
 
 
+
 function sendWhatsApp(
   phone,orderId,name,suits,total,received,remaining,delivery,type
 ){
@@ -1672,34 +1673,48 @@ function sendWhatsApp(
     return;
   }
 
-  let msg = type === "ready"
-
-    ? `Dear ${name}, your order ${orderId} is READY at KingsMan Tailor Shop. Remaining payment: Rs. ${remaining}. Please collect your order. Thank you.`
-
-    : `Dear ${name}, your order has been received at KingsMan Tailor Shop. Order No: ${orderId}. Suits: ${suits}. Total: Rs. ${total}. Received: Rs. ${received}. Balance: Rs. ${remaining}. Delivery: ${delivery}. Thank you.`;
-
   let p = String(phone).replace(/\D/g,"");
+
+  // Pakistan mobile number correction
+  if(p.startsWith("0092")){
+    p = p.slice(2);
+  }
 
   if(p.startsWith("0")){
     p = "92" + p.slice(1);
-  }
-
-  if(p.length === 10 && !p.startsWith("92")){
+  }else if(p.length === 10 && p.startsWith("3")){
     p = "92" + p;
   }
 
-  if(!p.startsWith("92") || p.length !== 12){
-    alert("Please check customer mobile number. Use 03XXXXXXXXX format.");
+  if(!/^923\d{9}$/.test(p)){
+    alert("Invalid mobile number. Enter 03XXXXXXXXX format.");
     return;
   }
 
-  const url =
-    "https://api.whatsapp.com/send?phone=" +
-    p +
-    "&text=" +
-    encodeURIComponent(msg);
+  let msg;
 
-  window.location.href = url;
+  if(type === "ready"){
+
+    msg =
+      `Dear ${name}, your order ${orderId} is READY at KingsMan Tailor Shop. Remaining payment: Rs. ${remaining}. Please collect your order. Thank you.`;
+
+  }else{
+
+    msg =
+      `Dear ${name}, your order has been received at KingsMan Tailor Shop. Order No: ${orderId}. Suits: ${suits}. Total: Rs. ${total}. Received: Rs. ${received}. Balance: Rs. ${remaining}. Delivery: ${delivery}. Thank you.`;
+
+  }
+
+  const url =
+    "https://wa.me/" + p +
+    "?text=" + encodeURIComponent(msg);
+
+  // Open WhatsApp directly from button click
+  const newTab = window.open(url,"_blank");
+
+  if(!newTab){
+    alert("WhatsApp popup blocked. Please allow popups for KingsMan and try again.");
+  }
 }
 
 
@@ -1991,21 +2006,7 @@ async function setStatus(id,status){
       status:status
     });
 
-    if(status === "Ready"){
-
-      sendWhatsApp(
-        res.phone,
-        res.orderId,
-        res.name,
-        res.suits,
-        0,
-        0,
-        res.remaining,
-        res.deliveryDate,
-        "ready"
-      );
-
-    }
+    
 
     selectedPendingId = id;
 
