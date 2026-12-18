@@ -1,12 +1,11 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#171717">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<base target="_top">
+<meta name="theme-color" content="#171717">
+<meta name="manifest" href="./manifest.json">
+<title>KingsMan Tailor Management</title>
 
 <style>
 :root{
@@ -17,13 +16,6 @@
   --red:#a52a2a;
 }
 *{box-sizing:border-box}
-body:not(.authenticated) header,body:not(.authenticated) nav,body:not(.authenticated) main,body:not(.authenticated) #syncStatus{display:none!important}
-#pinGate{position:fixed;inset:0;z-index:100000;background:#171717;display:flex;align-items:center;justify-content:center;padding:18px}
-#pinCard{width:min(100%,390px);background:#fff;border-top:5px solid #d6ad55;border-radius:13px;padding:24px;box-shadow:0 8px 35px #0006}
-#pinCard h2{color:#171717;text-align:center}
-#pinCard input{margin:8px 0 14px;text-align:center;letter-spacing:8px;font-size:25px}
-#pinMessage{min-height:22px;color:#a52a2a;font-size:14px;margin:8px 0}
-#changePinBtn{margin-top:8px}
 body{
   margin:0;
   background:var(--bg);
@@ -62,8 +54,15 @@ nav button{
   font-size:15px;
   font-weight:bold;
 }
-nav button.active{background:var(--gold);color:#171717}
-main{max-width:1200px;margin:auto;padding:12px}
+nav button.active{
+  background:var(--gold);
+  color:#171717;
+}
+main{
+  max-width:1200px;
+  margin:auto;
+  padding:12px;
+}
 .panel{
   display:none;
   background:white;
@@ -79,14 +78,18 @@ h2{
   padding-bottom:9px;
   border-bottom:2px solid var(--gold);
 }
-h3{font-size:17px;color:#72551c;margin:14px 0 9px}
+h3{
+  font-size:17px;
+  color:#72551c;
+  margin:14px 0 9px;
+}
 label{
   display:block;
   font-size:15px;
   font-weight:bold;
   margin-bottom:5px;
 }
-input,select{
+input,select,textarea{
   width:100%;
   padding:12px;
   border:1px solid #bbb;
@@ -95,7 +98,12 @@ input,select{
   background:white;
   min-height:44px;
 }
+textarea{min-height:75px}
 button{cursor:pointer}
+button:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
 .btn{
   padding:12px 15px;
   border:0;
@@ -108,7 +116,12 @@ button{cursor:pointer}
 .gold{background:var(--gold);color:#171717}
 .green{background:var(--green);color:white}
 .red{background:var(--red);color:white}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
 .card{
   border:1px solid #ddd;
   border-radius:9px;
@@ -144,27 +157,7 @@ button{cursor:pointer}
   text-align:right;
 }
 .measure-field input,
-.measure-field select{
-  text-align:left;
-}
-.choice{
-  display:flex;
-  align-items:center;
-  justify-content:flex-start;
-  gap:10px;
-  min-height:44px;
-}
-.choice input{
-  width:22px;
-  height:22px;
-  min-height:22px;
-}
-.choice label{
-  margin:0;
-  font-size:17px;
-  direction:rtl;
-  text-align:right;
-}
+.measure-field select{text-align:left}
 .option-row{
   display:flex;
   align-items:center;
@@ -182,7 +175,7 @@ button{cursor:pointer}
   gap:7px;
   min-height:40px;
 }
-.option-item input[type="checkbox"]{
+.option-item input[type=checkbox]{
   width:22px;
   height:22px;
   min-height:22px;
@@ -192,131 +185,103 @@ button{cursor:pointer}
   margin:0;
   font-size:16px;
   direction:rtl;
-  text-align:right;
 }
 .option-item.side-count{
   flex:1 1 125px;
   min-width:125px;
 }
-.option-item.side-count label{white-space:nowrap}
 .option-item.side-count input{
   width:75px;
   min-height:40px;
   padding:7px;
 }
-
-/* KINGSMAN BUSINESS STYLE - PENDING ORDERS */
-
-#pendingList {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
-  padding: 8px 0 15px;
-  overflow: visible;
+.horizontal-list{
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding:5px 2px 12px;
 }
-
-#pendingList .order-chip {
-  width: 100%;
-  min-width: 0;
-  padding: 15px;
-  border: 2px solid #d6ad55;
-  border-radius: 10px;
-  background: #252525;
-  color: white;
-  text-align: left;
-  line-height: 1.6;
-  box-shadow: 0 3px 9px #0002;
+.order-chip{
+  flex:0 0 230px;
+  border:1px solid #d5bd83;
+  border-radius:12px;
+  background:linear-gradient(145deg,#fffdf7,#fff5dc);
+  padding:14px;
+  text-align:left;
+  cursor:pointer;
+  box-shadow:0 2px 7px #00000012;
+  line-height:1.65;
+  color:#333;
 }
-
-#pendingList .order-chip.selected {
-  background: #3a321f;
-  border: 3px solid #d6ad55;
-  box-shadow: 0 3px 12px #d6ad5550;
+.order-chip.selected{
+  border:2px solid #b58b2d;
+  background:#fff0c9;
 }
-
-#pendingList .order-chip b {
-  display: block;
-  color: #d6ad55;
-  font-size: 20px;
-  margin-bottom: 9px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid #66552e;
+.order-chip b{
+  display:block;
+  margin-bottom:7px;
+  font-size:17px;
+  color:#604713;
 }
-
-#pendingList .chip-line {
-  display: block;
-  color: #f2f2f2;
-  font-size: 16px;
-  line-height: 1.7;
-  margin: 2px 0;
+.chip-line{display:block;font-size:13px;color:#555}
+.chip-status{
+  display:inline-block;
+  margin-top:7px;
+  padding:3px 9px;
+  border-radius:20px;
+  background:#eee;
+  font-weight:bold;
+  font-size:12px;
 }
-
-#pendingList .chip-status {
-  display: inline-block;
-  margin-top: 9px;
-  padding: 5px 12px;
-  border-radius: 6px;
-  background: #d6ad55;
-  color: #171717;
-  font-size: 14px;
-  font-weight: bold;
+.chip-balance{
+  display:block;
+  margin-top:7px;
+  font-weight:bold;
+  color:#a52a2a;
 }
-
-#pendingList .chip-balance {
-  display: block;
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px solid #66552e;
-  color: #ffd27a;
-  font-size: 19px;
-  font-weight: bold;
+.measurement-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  margin-top:12px;
 }
-
-@media(max-width:480px) {
-  #pendingList {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  #pendingList .order-chip {
-    padding: 13px;
-  }
-
-  #pendingList .chip-line {
-    font-size: 17px;
-  }
-}
-
 .detail-measure{
   display:flex;
+  align-items:center;
   justify-content:space-between;
   gap:10px;
-  border-bottom:1px solid #eee;
-  padding:7px 3px;
-  font-size:15px;
+  min-height:58px;
+  padding:10px 12px;
+  border:1px solid #eadfca;
+  border-radius:10px;
+  background:#fffaf0;
 }
-.detail-measure span:first-child{
+.detail-measure span{
   direction:rtl;
   text-align:right;
   font-weight:bold;
+  flex:1;
+}
+.detail-measure b{
+  min-width:64px;
+  padding:7px;
+  border-radius:8px;
+  background:#f4e6c3;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.pending-measure-card{
+  border:1px solid #d9c28d;
+  border-radius:14px;
+  padding:14px;
+  margin:14px 0;
+  background:#fff8e9;
 }
 .statgrid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:12px;
   margin:15px 0 22px;
-}
-.arrears-section{margin-top:18px}
-.arrears-card{border:1px solid #e0c98f;border-radius:10px;padding:13px;margin:10px 0;background:#fffdf7}
-.arrears-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #eee;font-size:14px}
-.arrears-row strong{text-align:right;overflow-wrap:anywhere}
-.arrears-amount{margin-top:10px;color:#a52a2a;font-weight:bold;font-size:17px}
-.arrears-payment{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:12px}
-.arrears-payment .field{margin:0}
-.arrears-payment button{min-height:44px}
-@media(max-width:480px){
-  .arrears-payment{grid-template-columns:1fr}
-  .arrears-payment button{width:100%}
 }
 .stat{
   background:#252525;
@@ -330,130 +295,153 @@ button{cursor:pointer}
   font-size:22px;
   margin-top:6px;
 }
+.arrears-card{
+  border:1px solid #e0c98f;
+  border-radius:10px;
+  padding:13px;
+  margin:10px 0;
+  background:#fffdf7;
+}
+.arrears-row{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:6px 0;
+  border-bottom:1px solid #eee;
+  font-size:14px;
+}
+.arrears-amount{
+  margin-top:10px;
+  color:var(--red);
+  font-weight:bold;
+  font-size:17px;
+}
+.arrears-payment{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:8px;
+  align-items:end;
+  margin-top:12px;
+}
+.status-bar{
+  padding:9px 12px;
+  background:#eee;
+  font-size:13px;
+  text-align:center;
+}
+.status-bar.online{
+  background:#e3f5e9;
+  color:#176b3d;
+}
+.status-bar.offline{
+  background:#fff0e9;
+  color:#a52a2a;
+}
+.login-box{
+  max-width:420px;
+  margin:35px auto;
+  padding:22px;
+  background:white;
+  border-radius:13px;
+  box-shadow:0 3px 15px #0002;
+}
+.login-box h2{text-align:center}
+.message{
+  padding:10px;
+  border-radius:7px;
+  margin-top:10px;
+  font-size:14px;
+}
+.error{background:#ffe8e8;color:#a00000}
+.success{background:#e3f5e9;color:#176b3d}
+.hidden{display:none!important}
 @media(max-width:700px){
   main{padding:8px}
   .panel{padding:11px}
   .form-column{width:100%}
   header h1{font-size:25px}
-  input,select{font-size:17px}
+  input,select,textarea{font-size:17px}
 }
-/* PENDING DETAILS - WHITE THEME + DOUBLE SIZE */
-
-#pendingDetails .measure-card {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  background: #252525;
-  border: 2px solid white;
-  border-radius: 14px;
-  padding: 18px;
+@media(max-width:600px){
+  .measurement-grid{grid-template-columns:1fr}
 }
-
-#pendingDetails .measure-card h3 {
-  grid-column: 1 / -1;
-  background: white;
-  color: black;
-  padding: 16px;
-  border-radius: 8px;
-  margin: 0 0 8px;
-  font-size: 22px;
-}
-
-#pendingDetails .measure-card .detail-measure {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 110px;
-  padding: 14px 5px;
-  border: 1px solid white;
-  border-radius: 9px;
-  background: #303030;
-  font-size: 20px;
-}
-
-#pendingDetails .measure-card .detail-measure span:first-child {
-  color: white;
-  direction: rtl;
-  text-align: center;
-  font-weight: bold;
-  font-size: 19px;
-}
-
-#pendingDetails .measure-card .detail-measure b {
-  color: white;
-  font-size: 24px;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-@media(max-width:480px) {
-  #pendingDetails .measure-card {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    padding: 12px;
-  }
-
-  #pendingDetails .measure-card .detail-measure {
-    min-height: 95px;
-    padding: 10px 3px;
-    font-size: 18px;
-  }
-
-  #pendingDetails .measure-card .detail-measure span:first-child {
-    font-size: 17px;
-  }
-
-  #pendingDetails .measure-card .detail-measure b {
-    font-size: 21px;
-  }
+@media(max-width:480px){
+  .arrears-payment{grid-template-columns:1fr}
+  .arrears-payment button{width:100%}
 }
 </style>
 </head>
 
 <body>
 
+<div id="loginScreen">
+  <header>
+    <h1>KINGSMAN</h1>
+    <div>TAILOR SHOP MANAGEMENT SYSTEM</div>
+  </header>
+
+  <div class="login-box">
+    <h2 id="loginTitle">KingsMan Login</h2>
+    <p class="muted" id="loginMessage">Enter your six-digit PIN.</p>
+
+    <div class="field">
+      <label>Six Digit PIN</label>
+      <input
+        id="pinInput"
+        type="password"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="Enter 6 digit PIN"
+        autocomplete="off">
+    </div>
+
+    <button
+      class="btn gold"
+      id="loginButton"
+      style="width:100%"
+      onclick="handlePin()">
+      Login
+    </button>
+
+    <div id="loginError"></div>
+  </div>
+</div>
+
+<div id="appScreen" class="hidden">
+
 <header>
   <h1>KINGSMAN</h1>
-  <div>MANAGEMENT SYSTEM</div>
-  <button id="changePinBtn" class="btn gold" style="display:none;margin:12px auto 0" onclick="showChangePin()">Change PIN</button>
+  <div>TAILOR SHOP MANAGEMENT SYSTEM</div>
 </header>
 
-<div id="pinGate">
-  <div id="pinCard">
-    <h2 id="pinTitle">KINGSMAN LOGIN</h2>
-    <p id="pinHint" class="muted" style="text-align:center">Enter your shared 6-digit PIN.</p>
-    <div id="pinOldWrap" style="display:none"><label>Current PIN</label><input id="pinOld" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
-    <div><label id="pinLabel">6-Digit PIN</label><input id="pinValue" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
-    <div id="pinNewWrap" style="display:none"><label>New 6-Digit PIN</label><input id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
-    <div id="pinMessage"></div>
-    <button id="pinSubmit" class="btn gold" style="width:100%" onclick="submitPin()">Login</button>
-    <button id="pinCancel" class="btn" style="width:100%;margin-top:8px;display:none" onclick="cancelChangePin()">Cancel</button>
-  </div>
+<div class="status-bar" id="connectionStatus">
+  Checking connection...
 </div>
 
 <nav>
   <button class="active" onclick="showTab('new',this)">New Order</button>
   <button onclick="showTab('pending',this)">Pending Orders</button>
   <button onclick="showTab('summary',this)">Summary</button>
+  <button onclick="showTab('settings',this)">Settings</button>
 </nav>
 
 <main>
 
-<!-- NEW ORDER -->
 <section id="new" class="panel active">
 
 <h2>Customer Search</h2>
 
 <div class="form-column">
+
   <div class="field">
     <label>Order Number / Customer Name / Mobile</label>
     <input id="searchBox" oninput="searchNow()">
   </div>
-  <div id="searchResults" class="muted">Search an existing customer.</div>
+
+  <div id="searchResults" class="muted">
+    Search an existing customer.
+  </div>
+
   <div id="historyBox"></div>
 
   <h2 style="margin-top:20px">New Order</h2>
@@ -478,34 +466,43 @@ button{cursor:pointer}
     <input id="deliveryDate" type="date">
   </div>
 
-  <div id="items"></div>
+</div>
 
-  <div class="actions">
-    <button class="btn gold" onclick="addItem()">+ Add Another Suit</button>
-  </div>
+<div id="items"></div>
 
-  <h3>Payment Details</h3>
+<div class="actions">
+  <button class="btn gold" onclick="addItem()">
+    + Add Another Suit
+  </button>
+</div>
+
+<h3>Payment Details</h3>
+
+<div class="form-column">
 
   <div class="field">
     <label>Total Payment (Rs.)</label>
-    <input id="totalAmount" type="number" min="0" value="0">
+    <input id="totalAmount" type="number" min="0" value="0" inputmode="decimal">
   </div>
 
   <div class="field">
     <label>Received Payment (Rs.)</label>
-    <input id="receivedAmount" type="number" min="0" value="0">
+    <input id="receivedAmount" type="number" min="0" value="0" inputmode="decimal">
   </div>
 
   <div class="actions">
-    <button class="btn green" id="saveOrderBtn" onclick="saveNewOrder()">Save New Order</button>
+    <button class="btn green" id="saveOrderBtn" onclick="saveNewOrder()">
+      Save New Order
+    </button>
   </div>
 
   <div id="saveMessage"></div>
+
 </div>
 </section>
 
-<!-- PENDING ORDERS -->
 <section id="pending" class="panel">
+
   <h2>Pending / Ready Orders</h2>
 
   <div class="actions">
@@ -513,18 +510,21 @@ button{cursor:pointer}
   </div>
 
   <h3>Customer Orders</h3>
+
   <div id="pendingList" class="horizontal-list"></div>
 
   <div id="pendingDetails">
-    <p class="muted">Select a customer order to view its details and measurements.</p>
+    <p class="muted">Select an order to view details.</p>
   </div>
+
 </section>
 
-<!-- SUMMARY -->
 <section id="summary" class="panel">
+
   <h2>Business Summary</h2>
 
   <div class="form-column">
+
     <div class="field">
       <label>From Date</label>
       <input id="fromDate" type="date">
@@ -538,829 +538,871 @@ button{cursor:pointer}
     <div class="actions">
       <button class="btn gold" onclick="loadSummary()">Show Summary</button>
     </div>
+
   </div>
 
   <h3>Search Delivered Orders with Pending Payment</h3>
+
   <div class="field">
     <label>Search by Customer Name or Contact Number</label>
-    <input id="arrearsSearch" type="search" placeholder="Enter customer name or mobile number" oninput="filterArrears()">
+    <input
+      id="arrearsSearch"
+      type="search"
+      placeholder="Enter customer name or mobile number"
+      oninput="filterArrears()">
   </div>
+
   <div id="summaryResult"></div>
-  <p class="muted">
-    Delivered suits are counted by delivery date.
-    Payments are counted by actual payment date.
-    Arrears lists delivered orders that still have an unpaid balance.
-    After receiving a payment, press Show Summary again to refresh the balance.
-  </p>
+
+</section>
+
+<section id="settings" class="panel">
+
+  <h2>Offline Data & Settings</h2>
+
+  <div class="card">
+    <h3>Download Latest Data</h3>
+    <p class="muted">
+      Download customer, order, measurement and payment records
+      to this device for offline viewing and searching.
+    </p>
+
+    <button class="btn gold" onclick="downloadOfflineData()">
+      Download / Update Offline Data
+    </button>
+
+    <div id="downloadMessage"></div>
+  </div>
+
+  <div class="card">
+    <h3>Offline Data Information</h3>
+    <div id="offlineInfo">Loading...</div>
+  </div>
+
+  <div class="card">
+    <h3>Change Shared PIN</h3>
+
+    <div class="field">
+      <label>Current PIN</label>
+      <input id="oldPin" type="password" maxlength="6" inputmode="numeric">
+    </div>
+
+    <div class="field">
+      <label>New PIN</label>
+      <input id="newPin" type="password" maxlength="6" inputmode="numeric">
+    </div>
+
+    <button class="btn gold" onclick="changePin()">Change PIN</button>
+    <div id="pinChangeMessage"></div>
+  </div>
+
+  <div class="card">
+    <h3>Account</h3>
+    <button class="btn red" onclick="logout()">Logout</button>
+  </div>
+
 </section>
 
 </main>
+</div>
 
 <script>
-const API_URL = 'https://crimson-mode-c1a3.furqangoraya195m.workers.dev/';
+/* =========================================
+   KINGSMAN PWA CONFIGURATION
+========================================= */
 
-const fields = [
-  ['qameez','قمیض'], ['tera','تیرا'], ['gala','گلا'],
-  ['collarBan','کالر / بین'], ['lambai','لمبائی'],
-  ['chati','چھاتی'], ['kamar','کمر'], ['ghera','گھیرا'],
-  ['pockets','پاکٹس'], ['shalwar','شلوار'], ['paincha','پائنچہ']
-];
+const API_URL =
+"https://crimson-mode-c1a3.furqangoraya195m.workers.dev/";
 
+const DB_NAME = "KingsManOfflineDB";
+const DB_VERSION = 1;
+const STORE_NAME = "records";
+
+let sessionToken = "";
+let pinConfigured = false;
 let itemCount = 0;
 let searchTimer = null;
 let latestPreviousValues = null;
 let selectedPendingId = null;
 let currentArrears = [];
-let lastSavedOrder = null;
+let offlineData = null;
 
-/* ---------- LOCAL DATABASE ---------- */
+const fields = [
+  ["qameez","قمیض"],
+  ["tera","تیرا"],
+  ["gala","گلا"],
+  ["collarBan","کالر / بین"],
+  ["lambai","لمبائی"],
+  ["chati","چھاتی"],
+  ["kamar","کمر"],
+  ["ghera","گھیرا"],
+  ["pockets","پاکٹس"],
+  ["shalwar","شلوار"],
+  ["paincha","پائنچہ"]
+];
 
-const DB_NAME = 'KingsManOfflineDB';
-const DB_VERSION = 2;
+/* =========================================
+   GENERAL HELPERS
+========================================= */
+
+function today(){
+  const d = new Date();
+  const local = new Date(
+    d.getTime() - d.getTimezoneOffset()*60000
+  );
+  return local.toISOString().slice(0,10);
+}
+
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function showMessage(id,message,type="success"){
+  const el = document.getElementById(id);
+  if(!el) return;
+
+  el.innerHTML =
+    `<div class="message ${type}">${esc(message)}</div>`;
+}
+
+function showError(err){
+  const message =
+    err?.message || err?.error || String(err);
+
+  alert(message);
+}
+
+function setConnectionStatus(){
+  const el = document.getElementById("connectionStatus");
+  if(!el) return;
+
+  if(navigator.onLine){
+    el.textContent = "ONLINE — Internet connection available";
+    el.className = "status-bar online";
+  }else{
+    el.textContent = "OFFLINE — Showing downloaded data";
+    el.className = "status-bar offline";
+  }
+}
+
+window.addEventListener("online",setConnectionStatus);
+window.addEventListener("offline",setConnectionStatus);
+
+/* =========================================
+   INDEXED DB
+========================================= */
 
 function openDB(){
   return new Promise((resolve,reject)=>{
+
     const request = indexedDB.open(DB_NAME,DB_VERSION);
 
-    request.onupgradeneeded = ()=>{
-      const db = request.result;
-      if(!db.objectStoreNames.contains('queue')){
-        db.createObjectStore('queue',{keyPath:'requestId'});
-      }
-      if(!db.objectStoreNames.contains('cache')){
-        db.createObjectStore('cache',{keyPath:'key'});
-      }
-      if(!db.objectStoreNames.contains('businessData')){
-        db.createObjectStore('businessData',{keyPath:'key'});
+    request.onupgradeneeded = event=>{
+      const db = event.target.result;
+
+      if(!db.objectStoreNames.contains(STORE_NAME)){
+        db.createObjectStore(STORE_NAME,{
+          keyPath:"key"
+        });
       }
     };
 
-    request.onsuccess = ()=>resolve(request.result);
-    request.onerror = ()=>reject(request.error);
-  });
-}
-async function dbPut(storeName, value) {
-  const db = await openDB();
+    request.onsuccess = ()=>{
+      resolve(request.result);
+    };
 
-  return new Promise((resolve, reject) => {
-    try {
-      const tx = db.transaction(storeName, 'readwrite');
-      const store = tx.objectStore(storeName);
-      const keyPath = store.keyPath;
+    request.onerror = ()=>{
+      reject(request.error);
+    };
 
-      // Original record ko change kiye baghair copy banayein
-      const record = { ...value };
-
-      // Har store ki apni required key
-      let requiredKey;
-
-      if (storeName === 'queue') {
-        requiredKey = record.requestId;
-      } else if (
-        storeName === 'cache' ||
-        storeName === 'businessData'
-      ) {
-        requiredKey = record.key;
-      }
-
-      if (
-        requiredKey === undefined ||
-        requiredKey === null ||
-        requiredKey === ''
-      ) {
-        reject(new Error(
-          'Missing required key for IndexedDB store: ' + storeName
-        ));
-        return;
-      }
-
-      // Existing database ke keyPath ke mutabiq key set karein
-      if (typeof keyPath === 'string') {
-        const parts = keyPath.split('.');
-        let target = record;
-
-        for (let i = 0; i < parts.length - 1; i++) {
-          if (
-            !target[parts[i]] ||
-            typeof target[parts[i]] !== 'object'
-          ) {
-            target[parts[i]] = {};
-          }
-          target = target[parts[i]];
-        }
-
-        const lastPart = parts[parts.length - 1];
-
-        if (
-          target[lastPart] === undefined ||
-          target[lastPart] === null ||
-          target[lastPart] === ''
-        ) {
-          target[lastPart] = requiredKey;
-        }
-
-        store.put(record);
-
-      } else if (keyPath === null) {
-        // Agar store out-of-line key use karta hai
-        store.put(record, requiredKey);
-
-      } else {
-        reject(new Error(
-          'Unsupported IndexedDB keyPath in store: ' + storeName
-        ));
-        return;
-      }
-
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error);
-
-    } catch (error) {
-      console.error('IndexedDB dbPut Error:', {
-        storeName,
-        value,
-        error
-      });
-      reject(error);
-    }
   });
 }
 
-
-async function dbGet(storeName,key){
+async function dbPut(key,value){
   const db = await openDB();
+
   return new Promise((resolve,reject)=>{
-    const request = db.transaction(storeName,'readonly')
-      .objectStore(storeName).get(key);
-    request.onsuccess = ()=>resolve(request.result);
-    request.onerror = ()=>reject(request.error);
-  });
-}
 
-async function dbAll(storeName){
-  const db = await openDB();
-  return new Promise((resolve,reject)=>{
-    const request = db.transaction(storeName,'readonly')
-      .objectStore(storeName).getAll();
-    request.onsuccess = ()=>resolve(request.result || []);
-    request.onerror = ()=>reject(request.error);
-  });
-}
+    const tx = db.transaction(STORE_NAME,"readwrite");
 
-async function dbDelete(storeName,key){
-  const db = await openDB();
-  return new Promise((resolve,reject)=>{
-    const tx = db.transaction(storeName,'readwrite');
-    tx.objectStore(storeName).delete(key);
-    tx.oncomplete = ()=>resolve();
-    tx.onerror = ()=>reject(tx.error);
-  });
-}
-
-function makeId(){
-  return 'KM-' + Date.now() + '-' +
-    Math.random().toString(36).slice(2,10);
-}
-
-/* ---------- CONNECTION STATUS ---------- */
-
-function updateConnectionStatus(message){
-  let el = document.getElementById('syncStatus');
-
-  if(!el){
-    el = document.createElement('div');
-    el.id = 'syncStatus';
-    el.style.cssText =
-      'position:sticky;top:0;z-index:9999;padding:9px 10px;text-align:center;font-weight:bold;background:#eee;color:#222;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;';
-
-    const statusText = document.createElement('span');
-    statusText.id = 'syncStatusText';
-
-    const downloadButton = document.createElement('button');
-    downloadButton.id = 'downloadDataBtn';
-    downloadButton.type = 'button';
-    downloadButton.textContent = 'DOWNLOAD DATA';
-    downloadButton.style.cssText = 'display:none;border:0;border-radius:7px;padding:9px 14px;background:#d6ad55;color:#171717;font-weight:bold;font-size:14px;';
-    downloadButton.onclick = downloadAllData;
-
-    el.append(statusText,downloadButton);
-    document.body.prepend(el);
-  }
-
-  const statusText = document.getElementById('syncStatusText');
-  if(statusText) statusText.textContent = message;
-}
-
-async function downloadAllData(){
-  const button = document.getElementById('downloadDataBtn');
-  if(!navigator.onLine){
-    alert('Complete data download ke liye internet connection zaroori hai.');
-    return;
-  }
-  if(!localStorage.getItem('KM_SESSION_TOKEN')){
-    alert('Please login first.');
-    return;
-  }
-
-  if(button){ button.disabled = true; button.textContent = 'DOWNLOADING...'; }
-  try{
-    // Send queued changes first so the downloaded snapshot is as current as possible.
-    await syncQueue();
-    const response = await apiRequest('getOfflineData',{});
-    const data = response && response.data && !Array.isArray(response.customers)
-      ? response.data : response;
-
-    const required = ['customers','orders','measurements','orderItems','payments'];
-    const missing = required.filter(key => !data || !Array.isArray(data[key]));
-    if(missing.length){
-      throw new Error('Server returned incomplete data. Missing: ' + missing.join(', '));
-    }
-
-    await dbPut('businessData',{
-      key:'all',
-      value:data,
-      downloadedAt:new Date().toISOString()
+    tx.objectStore(STORE_NAME).put({
+      key:String(key),
+      value:value
     });
 
-    const counts = [
-      ['Customers',data.customers],
-      ['Orders',data.orders],
-      ['Measurements',data.measurements],
-      ['Order items',data.orderItems],
-      ['Payments',data.payments]
-    ].map(([name,rows]) => name + ': ' + rows.length).join('\n');
+    tx.oncomplete = ()=>{
+      db.close();
+      resolve(true);
+    };
 
-    updateConnectionStatus('ONLINE — Complete KingsMan database downloaded on this device.');
-    alert('Complete KingsMan database downloaded successfully.\n\n' + counts + '\n\nDownloaded records are now saved on this device for offline viewing.');
-  }catch(error){
-    showError(error);
-  }finally{
-    if(button){ button.disabled = false; button.textContent = 'DOWNLOAD DATA'; }
-    await updateSyncStatus();
+    tx.onerror = ()=>{
+      db.close();
+      reject(tx.error);
+    };
+
+  });
+}
+
+async function dbGet(key){
+  const db = await openDB();
+
+  return new Promise((resolve,reject)=>{
+
+    const tx = db.transaction(STORE_NAME,"readonly");
+    const request = tx.objectStore(STORE_NAME).get(String(key));
+
+    request.onsuccess = ()=>{
+      db.close();
+      resolve(request.result ? request.result.value : null);
+    };
+
+    request.onerror = ()=>{
+      db.close();
+      reject(request.error);
+    };
+
+  });
+}
+
+/* =========================================
+   API CONNECTION
+========================================= */
+
+async function api(action,data={},requestId=""){
+
+  if(!navigator.onLine){
+    throw new Error("Internet connection required for this action.");
   }
-}
 
-async function getOfflineDatabase(){
-  const saved = await dbGet('businessData','all');
-  return saved && saved.value ? saved.value : null;
-}
-
-function offlineDate(value){
-  if(!value) return '';
-  if(value instanceof Date) return value.toISOString().slice(0,10);
-  const d = new Date(value);
-  if(!Number.isNaN(d.getTime())) return d.toISOString().slice(0,10);
-  return String(value).slice(0,10);
-}
-
-function offlineNumber(value){
-  const n = Number(value);
-  return Number.isFinite(n) ? n : 0;
-}
-
-function offlineCustomer(row){
-  return {id:row[0],name:row[1] || '',phone:String(row[2] || '')};
-}
-
-function offlineOrder(row){
-  return {
-    id:row[0],customerId:row[1],orderDate:offlineDate(row[2]),
-    deliveryDate:offlineDate(row[3]),suits:offlineNumber(row[4]),
-    total:offlineNumber(row[5]),received:offlineNumber(row[6]),
-    remaining:offlineNumber(row[7]),status:row[8] || 'Pending'
+  const body = {
+    action:action,
+    data:data,
+    sessionToken:sessionToken
   };
-}
 
-async function localOfflineAction(action,data){
-  const db = await getOfflineDatabase();
-  if(!db) throw new Error('Complete data is not downloaded on this device. Connect to internet and press DOWNLOAD DATA.');
-
-  const customers = (db.customers || []).map(offlineCustomer);
-  const orders = (db.orders || []).map(offlineOrder);
-  const customerById = new Map(customers.map(c=>[String(c.id),c]));
-
-  if(action === 'searchCustomer'){
-    const query = String(data.query || '').trim().toLowerCase();
-    if(!query) return {customers:[],orders:[]};
-    const matchedCustomers = customers.filter(c =>
-      String(c.name).toLowerCase().includes(query) || c.phone.toLowerCase().includes(query)
-    );
-    const matchedOrders = orders.filter(o=>String(o.id).toLowerCase().includes(query));
-    const ids = new Set(matchedCustomers.map(c=>String(c.id)));
-    matchedOrders.forEach(o=>ids.add(String(o.customerId)));
-    return {
-      customers:customers.filter(c=>ids.has(String(c.id))).slice(0,30),
-      orders:orders.filter(o=>ids.has(String(o.customerId)) || String(o.id).toLowerCase().includes(query))
-        .sort((a,b)=>b.orderDate.localeCompare(a.orderDate)).slice(0,50)
-    };
+  if(requestId){
+    body.requestId = requestId;
   }
-
-  if(action === 'getCustomerHistory'){
-    const customer = customerById.get(String(data.customerId));
-    if(!customer) throw new Error('Customer not found in downloaded data.');
-    const measurements = (db.measurements || []).filter(r=>String(r[1])===String(data.customerId)).map(r=>({
-      id:r[0],date:offlineDate(r[2]),values:{
-        qameez:r[3],tera:r[4],gala:r[5],collarBan:r[6],lambai:r[7],chati:r[8],kamar:r[9],
-        ghera:r[10],pockets:r[11],shalwar:r[12],paincha:r[13],frontPocket:r[14],
-        sidePocketQty:r[15],shalwarPocket:r[16],collar:r[17],ban:r[18],cuff:r[19],plate:r[20],detail:r[21]
-      }
-    })).reverse();
-    return {customer,measurements,orders:orders.filter(o=>String(o.customerId)===String(data.customerId)).reverse()};
-  }
-
-  if(action === 'getPendingOrders'){
-    return orders.filter(o=>String(o.status)!=='Delivered').map(o=>{
-      const c=customerById.get(String(o.customerId)) || {};
-      return {...o,name:c.name || '',phone:c.phone || ''};
-    }).sort((a,b)=>a.deliveryDate.localeCompare(b.deliveryDate));
-  }
-
-  if(action === 'getOrderDetails'){
-    const order=orders.find(o=>String(o.id)===String(data.orderId));
-    if(!order) throw new Error('Order not found in downloaded data.');
-    const customer=customerById.get(String(order.customerId)) || {};
-    const items=(db.orderItems || []).filter(r=>String(r[1])===String(data.orderId)).map(r=>{
-      let measurements={};
-      try{measurements=JSON.parse(r[6] || '{}');}catch(e){}
-      return {itemNo:r[3],garmentType:r[5] || 'Shalwar Qameez',measurements};
-    });
-    return {order,customer:{name:customer.name || '',phone:customer.phone || ''},items};
-  }
-
-  if(action === 'getSummary'){
-    const from=String(data.fromDate || ''), to=String(data.toDate || '');
-    if(!from || !to) throw new Error('Select both dates.');
-    const delivered=orders.filter(o=>o.status==='Delivered' && o.deliveryDate>=from && o.deliveryDate<=to);
-    const periodOrders=orders.filter(o=>o.orderDate>=from && o.orderDate<=to);
-    const payments=(db.payments || []).filter(r=>{
-      const d=offlineDate(r[3]); return d>=from && d<=to;
-    });
-    const pendingOrders=orders.filter(o=>o.status!=='Delivered');
-    const arrears=orders.filter(o=>o.status==='Delivered' && o.remaining>0).map(o=>{
-      const c=customerById.get(String(o.customerId)) || {};
-      return {orderId:o.id,customerId:o.customerId,name:c.name || '',phone:c.phone || '',
-        pending:o.remaining,orderDate:o.orderDate,collectionDate:o.deliveryDate};
-    }).sort((a,b)=>a.name.localeCompare(b.name));
-    return {
-      deliveredSuits:delivered.reduce((a,o)=>a+o.suits,0),deliveredOrders:delivered.length,
-      orderCount:periodOrders.length,orderValue:periodOrders.reduce((a,o)=>a+o.total,0),
-      receivedInPeriod:payments.reduce((a,r)=>a+offlineNumber(r[4]),0),
-      pendingBalanceAll:pendingOrders.reduce((a,o)=>a+o.remaining,0),pendingOrders:pendingOrders.length,
-      arrears,arrearsTotal:arrears.reduce((a,r)=>a+offlineNumber(r.pending),0)
-    };
-  }
-
-  throw new Error('This action is not available from the offline database.');
-}
-
-async function updateSyncStatus(){
-  const queue = await dbAll('queue');
-
-  if(!navigator.onLine){
-    updateConnectionStatus('OFFLINE — Your changes will be saved on this device.');
-  }else if(queue.length){
-    updateConnectionStatus('ONLINE — ' + queue.length + ' item(s) waiting to sync.');
-  }else{
-    updateConnectionStatus('ONLINE — All changes synced.');
-  }
-}
-  /* ---------- API CONNECTION ---------- */
-
-function actionData(action,args){
-  switch(action){
-    case 'searchCustomer':
-      return {query:args[0]};
-    case 'getCustomerHistory':
-      return {customerId:args[0]};
-    case 'saveOrder':
-      return args[0] || {};
-    case 'getPendingOrders':
-      return {};
-    case 'getOrderDetails':
-      return {orderId:args[0]};
-    case 'changeOrderStatus':
-      return {orderId:args[0],status:args[1]};
-    case 'addPayment':
-      return {orderId:args[0],amount:args[1],note:args[2]};
-    case 'getSummary':
-      return {fromDate:args[0],toDate:args[1]};
-    default:
-      throw new Error('Unknown action: ' + action);
-  }
-}
-
-function isWriteAction(action){
-  return ['saveOrder','addPayment','changeOrderStatus'].includes(action);
-}
-
-function cacheKey(action,data){
-  return action + ':' + JSON.stringify(data);
-}
-
-async function apiRequest(action,data,requestId){
-  const body = {action,data,sessionToken:localStorage.getItem('KM_SESSION_TOKEN') || ''};
-
-  if(requestId) body.requestId = requestId;
 
   const response = await fetch(API_URL,{
-    method:'POST',
-    headers:{'Content-Type':'text/plain;charset=UTF-8'},
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json"
+    },
     body:JSON.stringify(body)
   });
 
   if(!response.ok){
-    throw new Error('Server error: ' + response.status);
+    throw new Error("Server connection failed. HTTP " + response.status);
   }
 
   const result = await response.json();
 
-  if(result && result.authRequired){
-    localStorage.removeItem('KM_SESSION_TOKEN');
-    showPinGate(false);
-    throw new Error(result.error || 'Login required.');
+  if(result.authRequired){
+    sessionToken = "";
+    await dbPut("sessionToken","");
+    showLogin();
+    throw new Error("Session expired. Please login again.");
   }
-  if(result && result.success === false){
-    throw new Error(result.error || 'Server rejected the request.');
+
+  if(result.success === false){
+    throw new Error(result.error || "Request failed.");
   }
 
   return result;
 }
 
-async function saveCached(action,data,result){
-  await dbPut('cache',{
-    key:cacheKey(action,data),
-    value:result,
-    savedAt:Date.now()
-  });
-}
+async function publicApi(action,data={}){
 
-async function getCached(action,data){
-  const item = await dbGet('cache',cacheKey(action,data));
-  return item ? item.value : null;
-}
+  if(!navigator.onLine){
+    throw new Error("Internet connection is required for PIN setup or login.");
+  }
 
-/* ---------- OFFLINE QUEUE ---------- */
-
-async function addToQueue(action,data){
-  const requestId = makeId();
-
-  await dbPut('queue',{
-    requestId,
-    action,
-    data,
-    createdAt:Date.now()
+  const response = await fetch(API_URL,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+      action:action,
+      data:data
+    })
   });
 
-  updateSyncStatus();
-
-  return requestId;
-}
-
-let syncing = false;
-
-async function syncQueue(){
-  if(syncing || !navigator.onLine || !localStorage.getItem('KM_SESSION_TOKEN')) return;
-
-  syncing = true;
-
-  try{
-    const queue = (await dbAll('queue'))
-      .sort((a,b)=>a.createdAt-b.createdAt);
-
-    for(const item of queue){
-      try{
-        await apiRequest(item.action,item.data,item.requestId);
-        await dbDelete('queue',item.requestId);
-      }catch(error){
-        console.error('Sync stopped:',error);
-        break;
-      }
-    }
-  }finally{
-    syncing = false;
-    await updateSyncStatus();
-  }
-}
-
-window.addEventListener('online',syncQueue);
-window.addEventListener('offline',updateSyncStatus);
-
-/* ---------- GOOGLE SCRIPT COMPATIBILITY ---------- */
-/* This allows your existing functions to keep their structure. */
-
-function runAction(action,args,successHandler,failureHandler){
-  const data = actionData(action,args);
-
-  (async()=>{
-    try{
-      let result;
-
-      if(isWriteAction(action)){
-        const requestId = makeId();
-
-        if(!navigator.onLine){
-          await dbPut('queue',{
-            requestId,action,data,createdAt:Date.now()
-          });
-
-          result = queuedResult(action,data);
-        }else{
-          try{
-            result = await apiRequest(action,data,requestId);
-          }catch(error){
-            if(!navigator.onLine ||
-               error instanceof TypeError){
-              await dbPut('queue',{
-                requestId,action,data,createdAt:Date.now()
-              });
-              result = queuedResult(action,data);
-            }else{
-              throw error;
-            }
-          }
-        }
-      }else{
-        if(!navigator.onLine){
-          try{
-            result = await localOfflineAction(action,data);
-          }catch(localError){
-            result = await getCached(action,data);
-            if(result === null) throw localError;
-          }
-        }else{
-          try{
-            result = await apiRequest(action,data);
-            await saveCached(action,data,result);
-          }catch(error){
-            if(error instanceof TypeError){
-              try{ result = await localOfflineAction(action,data); }
-              catch(localError){
-                result = await getCached(action,data);
-                if(result === null) throw localError;
-              }
-            }else{
-              throw error;
-            }
-          }
-        }
-      }
-
-      if(successHandler) successHandler(result);
-      updateSyncStatus();
-
-      if(navigator.onLine) syncQueue();
-
-    }catch(error){
-      if(failureHandler) failureHandler(error);
-      else showError(error);
-    }
-  })();
-}
-
-function queuedResult(action,data){
-  if(action === 'saveOrder'){
-    return {
-      success:true,
-      queued:true,
-      orderId:'WAITING-FOR-SYNC',
-      customerName:data.name,
-      phone:data.phone,
-      total:Number(data.totalAmount || 0),
-      received:Number(data.receivedAmount || 0),
-      remaining:Number(data.totalAmount || 0) -
-        Number(data.receivedAmount || 0),
-      suits:(data.items || []).length,
-      deliveryDate:data.deliveryDate
-    };
+  if(!response.ok){
+    throw new Error("Server connection failed.");
   }
 
-  if(action === 'addPayment'){
-    return {success:true,queued:true,remaining:null};
+  const result = await response.json();
+
+  if(result.success === false){
+    throw new Error(result.error || "Request failed.");
   }
 
-  if(action === 'changeOrderStatus'){
-    return {
-      success:true,queued:true,
-      orderId:data.orderId,
-      status:data.status
-    };
-  }
-
-  return {success:true,queued:true};
-}
-
-window.google = window.google || {};
-window.google.script = window.google.script || {};
-
-window.google.script.run = new Proxy({},{
-  get(target,property){
-    if(property === 'withSuccessHandler'){
-      return handler=>new Proxy({
-        successHandler:handler,
-        failureHandler:null
-      },{
-        get(obj,key){
-          if(key === 'withSuccessHandler'){
-            return h=>new Proxy({
-              successHandler:h,
-              failureHandler:obj.failureHandler
-            },this);
-          }
-          if(key === 'withFailureHandler'){
-            return h=>new Proxy({
-              successHandler:obj.successHandler,
-              failureHandler:h
-            },this);
-          }
-          return (...args)=>runAction(
-            String(key),args,
-            obj.successHandler,obj.failureHandler
-          );
-        }
-      });
-    }
-
-    if(property === 'withFailureHandler'){
-      return handler=>new Proxy({
-        successHandler:null,
-        failureHandler:handler
-      },{
-        get(obj,key){
-          if(key === 'withSuccessHandler'){
-            return h=>new Proxy({
-              successHandler:h,
-              failureHandler:obj.failureHandler
-            },this);
-          }
-          if(key === 'withFailureHandler'){
-            return h=>new Proxy({
-              successHandler:obj.successHandler,
-              failureHandler:h
-            },this);
-          }
-          return (...args)=>runAction(
-            String(key),args,
-            obj.successHandler,obj.failureHandler
-          );
-        }
-      });
-    }
-
-    return (...args)=>runAction(String(property),args,null,null);
-  }
-});
-
-/* ---------- SHARED PIN LOGIN ---------- */
-let pinMode = 'login';
-async function pinEndpoint(action,data){
-  const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,data,sessionToken:localStorage.getItem('KM_SESSION_TOKEN')||''})});
-  const result=await response.json();
-  if(!response.ok || result.success===false) throw new Error(result.error||'PIN request failed.');
   return result;
 }
-function showPinGate(setup){
-  document.body.classList.remove('authenticated');
-  document.getElementById('pinGate').style.display='flex';
-  document.getElementById('changePinBtn').style.display='none';
-  const downloadBtn=document.getElementById('downloadDataBtn'); if(downloadBtn) downloadBtn.style.display='none';
-  document.getElementById('pinOldWrap').style.display='none';
-  document.getElementById('pinNewWrap').style.display='none';
-  document.getElementById('pinCancel').style.display='none';
-  pinMode=setup?'setup':'login';
-  document.getElementById('pinTitle').textContent=setup?'CREATE SHARED PIN':'KINGSMAN LOGIN';
-  document.getElementById('pinHint').textContent=setup?'Create one 6-digit PIN. Use the same PIN on every device.':'Enter your shared 6-digit PIN.';
-  document.getElementById('pinLabel').textContent=setup?'Create 6-Digit PIN':'6-Digit PIN';
-  document.getElementById('pinSubmit').textContent=setup?'Create PIN':'Login';
-  document.getElementById('pinValue').value='';
-  document.getElementById('pinMessage').textContent='';
-}
-function showChangePin(){
-  pinMode='change';
-  document.getElementById('pinGate').style.display='flex';
-  document.getElementById('pinOldWrap').style.display='block';
-  document.getElementById('pinNewWrap').style.display='block';
-  document.getElementById('pinCancel').style.display='block';
-  document.getElementById('pinTitle').textContent='CHANGE SHARED PIN';
-  document.getElementById('pinHint').textContent='Enter current PIN and choose a new 6-digit PIN.';
-  document.getElementById('pinSubmit').textContent='Change PIN';
-  document.getElementById('pinOld').value='';
-  document.getElementById('pinValue').value='';
-  document.getElementById('pinNew').value='';
-  document.getElementById('pinMessage').textContent='';
-}
-function cancelChangePin(){
-  document.getElementById('pinGate').style.display='none';
-  document.getElementById('pinOldWrap').style.display='none';
-  document.getElementById('pinNewWrap').style.display='none';
-  document.getElementById('pinCancel').style.display='none';
-  pinMode='login';
-}
-async function submitPin(){
-  const msg=document.getElementById('pinMessage');
-  const btn=document.getElementById('pinSubmit');
-  msg.textContent=''; btn.disabled=true;
+
+/* =========================================
+   PIN LOGIN
+========================================= */
+
+async function initApp(){
+
+  setConnectionStatus();
+
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(err=>console.log("Service worker:",err));
+  }
+
   try{
-    let result;
-    if(pinMode==='change'){
-      result=await pinEndpoint('changePin',{oldPin:document.getElementById('pinOld').value,newPin:document.getElementById('pinNew').value});
-      localStorage.removeItem('KM_SESSION_TOKEN');
-      alert(result.message||'PIN changed. Login again on all devices.');
-      showPinGate(false);
-      return;
+    const savedSession = await dbGet("sessionToken");
+    if(savedSession){
+      sessionToken = savedSession;
     }
-    const pin=document.getElementById('pinValue').value;
-    result=await pinEndpoint(pinMode==='setup'?'createPin':'loginPin',{pin});
-    localStorage.setItem('KM_SESSION_TOKEN',result.sessionToken);
-    document.getElementById('pinGate').style.display='none';
-    document.body.classList.add('authenticated');
-    document.getElementById('changePinBtn').style.display='inline-block';
-    const downloadBtn=document.getElementById('downloadDataBtn'); if(downloadBtn) downloadBtn.style.display='inline-block';
-    updateSyncStatus();
-    if(navigator.onLine) syncQueue();
-  }catch(e){msg.textContent=e.message||'Unable to verify PIN.';}
-  finally{btn.disabled=false;}
-}
-async function initPinAuth(){
-  showPinGate(false);
+  }catch(e){}
+
   try{
-    const status=await pinEndpoint('pinStatus',{});
-    if(!status.configured){showPinGate(true);return;}
-    const token=localStorage.getItem('KM_SESSION_TOKEN');
-    if(token){
-      // Verify saved device session using a harmless protected read.
-      const check=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'getPendingOrders',data:{},sessionToken:token})});
-      const result=await check.json();
-      if(check.ok && !result.authRequired && result.success!==false){
-        document.getElementById('pinGate').style.display='none';
-        document.body.classList.add('authenticated');
-        document.getElementById('changePinBtn').style.display='inline-block';
-        const downloadBtn=document.getElementById('downloadDataBtn'); if(downloadBtn) downloadBtn.style.display='inline-block';
-        if(navigator.onLine) syncQueue();
-        return;
-      }
-      localStorage.removeItem('KM_SESSION_TOKEN');
-    }
-    showPinGate(false);
-  }catch(e){
-    const token=localStorage.getItem('KM_SESSION_TOKEN');
-    const saved=token ? await getOfflineDatabase().catch(()=>null) : null;
-    if(!navigator.onLine && token && saved){
-      document.getElementById('pinGate').style.display='none';
-      document.body.classList.add('authenticated');
-      document.getElementById('changePinBtn').style.display='inline-block';
-      const downloadBtn=document.getElementById('downloadDataBtn'); if(downloadBtn) downloadBtn.style.display='none';
-      updateConnectionStatus('OFFLINE — Downloaded KingsMan records are available on this device.');
+    if(navigator.onLine){
+      const status = await publicApi("pinStatus");
+      pinConfigured = !!status.configured;
     }else{
-      document.getElementById('pinMessage').textContent='Connection required for login: '+e.message;
+      pinConfigured = true;
     }
+  }catch(e){
+    pinConfigured = true;
+  }
+
+  if(sessionToken && navigator.onLine){
+    try{
+      await api("getOfflineData");
+      showApp();
+      return;
+    }catch(e){
+      sessionToken = "";
+      await dbPut("sessionToken","");
+    }
+  }
+
+  showLogin();
+}
+
+function showLogin(){
+
+  document.getElementById("loginScreen").classList.remove("hidden");
+  document.getElementById("appScreen").classList.add("hidden");
+
+  document.getElementById("pinInput").value = "";
+  document.getElementById("loginError").innerHTML = "";
+
+  document.getElementById("loginTitle").textContent =
+    pinConfigured ? "KingsMan Login" : "Create KingsMan PIN";
+
+  document.getElementById("loginMessage").textContent =
+    pinConfigured
+      ? "Enter your six-digit shared PIN."
+      : "Create your first six-digit shared PIN.";
+
+  document.getElementById("loginButton").textContent =
+    pinConfigured ? "Login" : "Create PIN";
+}
+
+async function handlePin(){
+
+  const pin = document.getElementById("pinInput").value.trim();
+  const button = document.getElementById("loginButton");
+
+  if(!/^\d{6}$/.test(pin)){
+    showMessage("loginError","PIN must contain exactly 6 digits.","error");
+    return;
+  }
+
+  button.disabled = true;
+
+  try{
+
+    let result;
+
+    if(!pinConfigured){
+      result = await publicApi("createPin",{pin});
+      pinConfigured = true;
+    }else{
+      result = await publicApi("loginPin",{pin});
+    }
+
+    if(!result.sessionToken){
+      throw new Error("Session token was not received.");
+    }
+
+    sessionToken = result.sessionToken;
+
+    await dbPut("sessionToken",sessionToken);
+
+    await showApp();
+
+  }catch(e){
+
+    showMessage("loginError",e.message,"error");
+
+  }finally{
+    button.disabled = false;
   }
 }
 
-/* ---------- ORIGINAL KINGSMAN FUNCTIONS ---------- */
+async function logout(){
 
-function today(){
-  const d = new Date();
-  const local = new Date(d.getTime() - d.getTimezoneOffset()*60000);
-  return local.toISOString().slice(0,10);
+  sessionToken = "";
+  await dbPut("sessionToken","");
+
+  showLogin();
 }
 
-document.getElementById('orderDate').value = today();
-addItem();
+/* =========================================
+   APP START
+========================================= */
+
+async function showApp(){
+
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+
+  document.getElementById("orderDate").value = today();
+
+  if(!document.getElementById("fromDate").value){
+    document.getElementById("fromDate").value = today();
+    document.getElementById("toDate").value = today();
+  }
+
+  if(!document.querySelector(".measure-card")){
+    addItem();
+  }
+
+  setConnectionStatus();
+  await loadOfflineSnapshot();
+  updateOfflineInfo();
+}
+
+/* =========================================
+   TABS
+========================================= */
 
 function showTab(id,btn){
-  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
 
-  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-  btn.classList.add('active');
+  document.querySelectorAll(".panel").forEach(x=>{
+    x.classList.remove("active");
+  });
 
-  if(id==='pending') loadPending();
+  document.getElementById(id).classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(x=>{
+    x.classList.remove("active");
+  });
+
+  btn.classList.add("active");
+
+  if(id === "pending") loadPending();
+  if(id === "settings") updateOfflineInfo();
 }
 
-function esc(s){
-  return String(s ?? '').replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
+/* =========================================
+   OFFLINE DATA
+========================================= */
+
+async function downloadOfflineData(){
+
+  if(!navigator.onLine){
+    showMessage(
+      "downloadMessage",
+      "Internet is required to download latest data.",
+      "error"
+    );
+    return;
+  }
+
+  try{
+
+    showMessage("downloadMessage","Downloading data...");
+
+    const data = await api("getOfflineData");
+
+    await dbPut("offlineSnapshot",data);
+
+    offlineData = data;
+
+    updateOfflineInfo();
+
+    showMessage(
+      "downloadMessage",
+      "Offline data downloaded successfully."
+    );
+
+  }catch(e){
+
+    showMessage("downloadMessage",e.message,"error");
+
+  }
 }
 
-function addItem(prefill = {}){
+async function loadOfflineSnapshot(){
+
+  try{
+    offlineData = await dbGet("offlineSnapshot");
+  }catch(e){
+    offlineData = null;
+  }
+
+  updateOfflineInfo();
+}
+
+function updateOfflineInfo(){
+
+  const el = document.getElementById("offlineInfo");
+  if(!el) return;
+
+  if(!offlineData){
+    el.innerHTML = "No offline data downloaded yet.";
+    return;
+  }
+
+  const date = offlineData.downloadedAt
+    ? new Date(offlineData.downloadedAt).toLocaleString()
+    : "Unknown";
+
+  el.innerHTML = `
+    <p>Customers: <b>${offlineData.customers.length}</b></p>
+    <p>Orders: <b>${offlineData.orders.length}</b></p>
+    <p>Measurements: <b>${offlineData.measurements.length}</b></p>
+    <p>Order Items: <b>${offlineData.orderItems.length}</b></p>
+    <p>Payments: <b>${offlineData.payments.length}</b></p>
+    <p>Last Download: <b>${esc(date)}</b></p>
+  `;
+}
+
+/* =========================================
+   OFFLINE DATA MAPPING
+========================================= */
+
+function localCustomers(){
+
+  if(!offlineData) return [];
+
+  return offlineData.customers.map(r=>({
+    id:r[0],
+    name:r[1],
+    phone:String(r[2] || "")
+  }));
+}
+
+function localOrders(){
+
+  if(!offlineData) return [];
+
+  return offlineData.orders.map(r=>({
+    id:r[0],
+    customerId:r[1],
+    orderDate:formatDate(r[2]),
+    deliveryDate:formatDate(r[3]),
+    suits:Number(r[4]) || 0,
+    total:Number(r[5]) || 0,
+    received:Number(r[6]) || 0,
+    remaining:Number(r[7]) || 0,
+    status:r[8]
+  }));
+}
+
+function formatDate(value){
+
+  if(!value) return "";
+
+  const d = new Date(value);
+
+  if(isNaN(d.getTime())) return String(value);
+
+  return d.toISOString().slice(0,10);
+}
+
+function localSearch(query){
+
+  const q = query.toLowerCase();
+
+  const customers = localCustomers();
+  const orders = localOrders();
+
+  const matchedCustomers = customers.filter(c=>
+    String(c.name).toLowerCase().includes(q) ||
+    c.phone.toLowerCase().includes(q)
+  );
+
+  const matchedOrders = orders.filter(o=>
+    String(o.id).toLowerCase().includes(q)
+  );
+
+  const ids = new Set(matchedCustomers.map(c=>c.id));
+
+  matchedOrders.forEach(o=>ids.add(o.customerId));
+
+  return {
+    customers:customers.filter(c=>ids.has(c.id)).slice(0,30),
+    orders:orders.filter(o=>
+      ids.has(o.customerId) ||
+      String(o.id).toLowerCase().includes(q)
+    ).slice(0,50)
+  };
+}
+
+/* =========================================
+   CUSTOMER SEARCH
+========================================= */
+
+function searchNow(){
+
+  clearTimeout(searchTimer);
+
+  searchTimer = setTimeout(async()=>{
+
+    const q = document.getElementById("searchBox").value.trim();
+
+    if(!q){
+      document.getElementById("searchResults").innerHTML =
+        "Search an existing customer.";
+      return;
+    }
+
+    try{
+
+      let result;
+
+      if(navigator.onLine && sessionToken){
+        result = await api("searchCustomer",{query:q});
+      }else{
+        result = localSearch(q);
+      }
+
+      showSearchResults(result);
+
+    }catch(e){
+      showError(e);
+    }
+
+  },350);
+}
+
+function showSearchResults(res){
+
+  const el = document.getElementById("searchResults");
+
+  if(!res.customers.length && !res.orders.length){
+    el.innerHTML =
+      '<span class="muted">No record found. You can enter a new customer.</span>';
+    return;
+  }
+
+  el.innerHTML =
+    res.customers.map(c=>`
+      <div class="card">
+        <b>${esc(c.name)}</b><br>
+        ${esc(c.phone)}
+        <div class="actions">
+          <button class="btn gold"
+            onclick="selectCustomer('${esc(c.id)}')">
+            Select Customer
+          </button>
+        </div>
+      </div>
+    `).join("") +
+
+    res.orders.map(o=>`
+      <div class="card">
+        Order: <b>${esc(o.id)}</b> |
+        ${esc(o.status)} |
+        Balance Rs. ${o.remaining}
+      </div>
+    `).join("");
+}
+
+/* =========================================
+   CUSTOMER HISTORY
+========================================= */
+
+async function selectCustomer(id){
+
+  try{
+
+    let res;
+
+    if(navigator.onLine && sessionToken){
+
+      res = await api("getCustomerHistory",{
+        customerId:id
+      });
+
+    }else{
+
+      res = localCustomerHistory(id);
+
+    }
+
+    if(!res){
+      throw new Error("Customer history is not available offline.");
+    }
+
+    document.getElementById("customerName").value =
+      res.customer.name;
+
+    document.getElementById("customerPhone").value =
+      res.customer.phone;
+
+    const latest = res.measurements[0];
+
+    latestPreviousValues = latest ? latest.values : null;
+
+    let html =
+      '<div class="result"><b>Previous Orders & Measurements</b>';
+
+    if(res.orders.length){
+
+      html += "<p>" + res.orders.map(o=>
+        `${esc(o.id)} — ${esc(o.orderDate)} — ${esc(o.status)} — Balance Rs. ${o.remaining}`
+      ).join("<br>") + "</p>";
+
+    }else{
+
+      html += "<p>No previous orders.</p>";
+
+    }
+
+    if(latest){
+
+      html += `
+        <p>Latest measurement date: ${esc(latest.date)}</p>
+        <button class="btn gold" onclick="usePreviousFromHistory()">
+          Use Previous Measurement
+        </button>
+      `;
+
+    }else{
+
+      html += "<p>No previous measurements found.</p>";
+
+    }
+
+    html += "</div>";
+
+    document.getElementById("historyBox").innerHTML = html;
+
+  }catch(e){
+    showError(e);
+  }
+}
+
+function localCustomerHistory(id){
+
+  if(!offlineData) return null;
+
+  const customer = localCustomers().find(c=>c.id === id);
+
+  if(!customer) return null;
+
+  const measurements = offlineData.measurements
+    .filter(r=>r[1] === id)
+    .map(r=>({
+      id:r[0],
+      date:formatDate(r[2]),
+      values:{
+        qameez:r[3],
+        tera:r[4],
+        gala:r[5],
+        collarBan:r[6],
+        lambai:r[7],
+        chati:r[8],
+        kamar:r[9],
+        ghera:r[10],
+        pockets:r[11],
+        shalwar:r[12],
+        paincha:r[13],
+        frontPocket:r[14],
+        sidePocketQty:r[15],
+        shalwarPocket:r[16],
+        collar:r[17],
+        ban:r[18],
+        cuff:r[19],
+        plate:r[20],
+        detail:r[21]
+      }
+    })).reverse();
+
+  const orders = localOrders()
+    .filter(o=>o.customerId === id);
+
+  return {
+    customer:customer,
+    measurements:measurements,
+    orders:orders
+  };
+}
+
+function usePreviousFromHistory(){
+
+  if(!latestPreviousValues) return;
+
+  let first = document.querySelector(".measure-card");
+
+  if(!first){
+    addItem();
+    first = document.querySelector(".measure-card");
+  }
+
+  Object.keys(latestPreviousValues).forEach(k=>{
+
+    const el = first.querySelector(`[data-field="${k}"]`);
+
+    if(!el) return;
+
+    if(el.type === "checkbox"){
+      el.checked = String(latestPreviousValues[k]) === "Yes";
+    }else{
+      el.value = latestPreviousValues[k] ?? "";
+    }
+
+  });
+
+  alert("Previous measurements loaded into Suit 1.");
+}
+
+/* =========================================
+   ADD / REMOVE SUITS
+========================================= */
+
+function addItem(prefill={}){
+
   itemCount++;
-  const id = itemCount;
-  const box = document.createElement('div');
-  box.className = 'measure-card';
-  box.id = 'item' + id;
 
-  let measurementHTML = fields.map(f=>`
+  const id = itemCount;
+
+  const box = document.createElement("div");
+
+  box.className = "measure-card";
+  box.id = "item" + id;
+
+  const measurementHTML = fields.map(f=>`
     <div class="measure-field">
       <label>${f[1]}</label>
-      <input type="number" inputmode="decimal" step="any"
-        data-field="${f[0]}" value="${esc(prefill[f[0]] || '')}">
+      <input
+        data-field="${f[0]}"
+        value="${esc(prefill[f[0]] || "")}"
+        inputmode="decimal">
     </div>
-  `).join('');
+  `).join("");
 
   box.innerHTML = `
     <h3>Suit ${id}</h3>
+
     <div class="measure-field">
       <label>Garment Type</label>
       <select class="garment">
@@ -1370,333 +1412,456 @@ function addItem(prefill = {}){
         <option>Other</option>
       </select>
     </div>
+
     <h3>Measurements (Inches)</h3>
+
     ${measurementHTML}
+
     <h3>Additional Options</h3>
+
     <div class="option-row">
+
       <div class="option-item">
         <input type="checkbox" data-field="frontPocket"
-          ${String(prefill.frontPocket || 'No') === 'Yes' ? 'checked' : ''}>
+          ${prefill.frontPocket === "Yes" ? "checked" : ""}>
         <label>فرنٹ پاکٹ</label>
       </div>
+
       <div class="option-item">
         <input type="checkbox" data-field="shalwarPocket"
-          ${String(prefill.shalwarPocket || 'No') === 'Yes' ? 'checked' : ''}>
+          ${prefill.shalwarPocket === "Yes" ? "checked" : ""}>
         <label>شلوار پاکٹ</label>
       </div>
+
       <div class="option-item side-count">
         <label>سائیڈ پاکٹ تعداد</label>
-        <input type="number" min="0" step="1" data-field="sidePocketQty"
-          value="${esc(prefill.sidePocketQty ?? '')}">
+        <input
+          type="number"
+          min="0"
+          step="1"
+          data-field="sidePocketQty"
+          value="${esc(prefill.sidePocketQty ?? "")}">
       </div>
+
     </div>
+
     <div class="option-row">
+
       <div class="option-item">
         <input type="checkbox" data-field="collar"
-          ${String(prefill.collar || 'No') === 'Yes' ? 'checked' : ''}>
+          ${prefill.collar === "Yes" ? "checked" : ""}>
         <label>کالر</label>
       </div>
+
       <div class="option-item">
         <input type="checkbox" data-field="ban"
-          ${String(prefill.ban || 'No') === 'Yes' ? 'checked' : ''}>
+          ${prefill.ban === "Yes" ? "checked" : ""}>
         <label>بین</label>
       </div>
+
     </div>
+
     <div class="option-row">
+
       <div class="option-item">
         <input type="checkbox" data-field="cuff"
-          ${String(prefill.cuff || 'No') === 'Yes' ? 'checked' : ''}>
+          ${prefill.cuff === "Yes" ? "checked" : ""}>
         <label>کف</label>
       </div>
+
       <div class="option-item">
         <input type="checkbox" data-field="plate"
-          ${String(prefill.plate || 'No') === 'Yes' ? 'checked' : ''}>
+          ${prefill.plate === "Yes" ? "checked" : ""}>
         <label>پلیٹ</label>
       </div>
+
     </div>
+
     <div class="measure-field">
       <label>Detail</label>
-      <input type="text" data-field="detail" value="${esc(prefill.detail ?? '')}"
+      <input
+        type="text"
+        data-field="detail"
+        value="${esc(prefill.detail ?? "")}"
         placeholder="Enter additional details">
     </div>
+
     <div class="actions">
-      <button class="btn red" onclick="removeItem(${id})">Remove Suit</button>
+      <button class="btn red" onclick="removeItem(${id})">
+        Remove Suit
+      </button>
     </div>
   `;
 
-  document.getElementById('items').appendChild(box);
+  document.getElementById("items").appendChild(box);
 }
 
 function removeItem(id){
-  const box = document.getElementById('item'+id);
+
+  const box = document.getElementById("item"+id);
+
   if(box) box.remove();
+
 }
 
 function collectItems(){
-  return [...document.querySelectorAll('#items .measure-card')].map(box=>{
+
+  return [...document.querySelectorAll(".measure-card")].map(box=>{
+
     const measurements = {};
-    box.querySelectorAll('[data-field]').forEach(el=>{
+
+    box.querySelectorAll("[data-field]").forEach(el=>{
+
       const key = el.dataset.field;
-      measurements[key] = el.type === 'checkbox'
-        ? (el.checked ? 'Yes' : 'No')
-        : el.value.trim();
+
+      if(el.type === "checkbox"){
+        measurements[key] = el.checked ? "Yes" : "No";
+      }else{
+        measurements[key] = el.value.trim();
+      }
+
     });
+
     return {
-      garmentType:box.querySelector('.garment').value,
-      measurements
+      garmentType:box.querySelector(".garment").value,
+      measurements:measurements
     };
+
   });
 }
 
-function usePreviousFromHistory(){
-  if(!latestPreviousValues) return;
-  let first = document.querySelector('.measure-card');
-  if(!first){
-    addItem();
-    first = document.querySelector('.measure-card');
-  }
-  Object.keys(latestPreviousValues).forEach(k=>{
-    const el = first.querySelector(`[data-field="${k}"]`);
-    if(!el) return;
-    if(el.type === 'checkbox') el.checked = String(latestPreviousValues[k]) === 'Yes';
-    else el.value = latestPreviousValues[k] ?? '';
-  });
-  alert('Previous measurements loaded into Suit 1.');
-}
+/* =========================================
+   SAVE NEW ORDER
+========================================= */
 
-function searchNow(){
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(()=>{
-    const q = document.getElementById('searchBox').value.trim();
-    if(!q){
-      document.getElementById('searchResults').innerHTML = 'Search an existing customer.';
-      return;
-    }
-    google.script.run
-      .withSuccessHandler(showSearchResults)
-      .withFailureHandler(showError)
-      .searchCustomer(q);
-  },350);
-}
+async function saveNewOrder(){
 
-function showSearchResults(res){
-  const el = document.getElementById('searchResults');
-  if(!res.customers.length && !res.orders.length){
-    el.innerHTML = '<span class="muted">No record found. You can enter a new customer.</span>';
+  if(!navigator.onLine){
+    alert("New orders can only be saved when internet is available.");
     return;
   }
-  el.innerHTML = res.customers.map(c=>`
-    <div class="card">
-      <b>${esc(c.name)}</b><br>${esc(c.phone)}
-      <div class="actions">
-        <button class="btn gold" onclick="selectCustomer('${esc(c.id)}')">Select Customer</button>
-      </div>
-    </div>
-  `).join('') + res.orders.map(o=>`
-    <div class="card">
-      Order: <b>${esc(o.id)}</b> | ${esc(o.status)} | Balance Rs. ${o.remaining}
-    </div>
-  `).join('');
-}
 
-function selectCustomer(id){
-  google.script.run
-    .withSuccessHandler(res=>{
-      document.getElementById('customerName').value = res.customer.name;
-      document.getElementById('customerPhone').value = res.customer.phone;
-      const latest = res.measurements[0];
-      latestPreviousValues = latest ? latest.values : null;
-
-      let html = '<div class="result"><b>Previous Orders & Measurements</b>';
-      if(res.orders.length){
-        html += '<p>' + res.orders.map(o=>
-          `${esc(o.id)} — ${esc(o.orderDate)} — ${esc(o.status)} — Balance Rs. ${o.remaining}`
-        ).join('<br>') + '</p>';
-      }else html += '<p>No previous orders.</p>';
-
-      if(latest){
-        html += `<p>Latest measurement date: ${esc(latest.date)}</p>
-          <button class="btn gold" onclick="usePreviousFromHistory()">Use Previous Measurement</button>`;
-      }else html += '<p>No previous measurements found.</p>';
-
-      html += '</div>';
-      document.getElementById('historyBox').innerHTML = html;
-    })
-    .withFailureHandler(showError)
-    .getCustomerHistory(id);
-}
-
-function saveNewOrder(){
   const data = {
-    name:document.getElementById('customerName').value.trim(),
-    phone:document.getElementById('customerPhone').value.trim(),
-    orderDate:document.getElementById('orderDate').value,
-    deliveryDate:document.getElementById('deliveryDate').value,
-    totalAmount:document.getElementById('totalAmount').value,
-    receivedAmount:document.getElementById('receivedAmount').value,
+    name:document.getElementById("customerName").value.trim(),
+    phone:document.getElementById("customerPhone").value.trim(),
+    orderDate:document.getElementById("orderDate").value,
+    deliveryDate:document.getElementById("deliveryDate").value,
+    totalAmount:document.getElementById("totalAmount").value,
+    receivedAmount:document.getElementById("receivedAmount").value,
     items:collectItems()
   };
 
   if(!data.name || !data.deliveryDate || !data.items.length){
-    alert('Customer name, delivery date and at least one suit are required.');
+    alert("Customer name, delivery date and at least one suit are required.");
     return;
   }
 
-  const btn = document.getElementById('saveOrderBtn');
+  const total = Number(data.totalAmount);
+  const received = Number(data.receivedAmount);
+
+  if(total < 0 || received < 0 || received > total){
+    alert("Check total and received payment.");
+    return;
+  }
+
+  const btn = document.getElementById("saveOrderBtn");
+
   btn.disabled = true;
-  btn.textContent = 'Saving...';
+  btn.textContent = "Saving...";
 
-  google.script.run
-    .withSuccessHandler(res=>{
-      btn.disabled = false;
-      btn.textContent = 'Save New Order';
+  try{
 
-      if(!res || !res.orderId){
-        alert('Order details were not returned.');
-        return;
-      }
+    const requestId =
+      "ORDER-" + Date.now() + "-" + Math.random().toString(36).slice(2);
 
-      lastSavedOrder = {
-        ...res,
-        phone:res.phone || data.phone,
-        customerName:res.customerName || data.name,
-        deliveryDate:res.deliveryDate || data.deliveryDate,
-        suits:res.suits ?? data.items.length
+    const res = await api("saveOrder",data,requestId);
+
+    document.getElementById("saveMessage").innerHTML = `
+      <div class="result">
+        <b>Order Saved Successfully</b><br>
+        Order No: ${esc(res.orderId)}<br>
+        Total: Rs. ${res.total}<br>
+        Received: Rs. ${res.received}<br>
+        Remaining: Rs. ${res.remaining}
+
+        <div class="actions">
+          <button class="btn green" onclick="sendWhatsApp(
+            ${JSON.stringify(res.phone)},
+            ${JSON.stringify(res.orderId)},
+            ${JSON.stringify(res.customerName)},
+            ${res.suits},
+            ${res.total},
+            ${res.received},
+            ${res.remaining},
+            ${JSON.stringify(res.deliveryDate)},
+            'order'
+          )">
+            WhatsApp Order Message
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("customerName").value = "";
+    document.getElementById("customerPhone").value = "";
+    document.getElementById("searchBox").value = "";
+    document.getElementById("historyBox").innerHTML = "";
+    document.getElementById("items").innerHTML = "";
+    document.getElementById("totalAmount").value = "0";
+    document.getElementById("receivedAmount").value = "0";
+    document.getElementById("deliveryDate").value = "";
+
+    addItem();
+
+    await downloadOfflineData();
+    loadPending();
+
+  }catch(e){
+
+    showError(e);
+
+  }finally{
+
+    btn.disabled = false;
+    btn.textContent = "Save New Order";
+
+  }
+}
+
+/* =========================================
+   WHATSAPP
+========================================= */
+
+function sendWhatsApp(
+  phone,orderId,name,suits,total,received,remaining,delivery,type
+){
+
+  if(!phone){
+    alert("Customer mobile number is not saved.");
+    return;
+  }
+
+  const msg = type === "ready"
+
+    ? `Dear ${name}, your order ${orderId} is READY at KingsMan Tailor Shop. Remaining payment: Rs. ${remaining}. Please collect your order. Thank you.`
+
+    : `Dear ${name}, your order has been received at KingsMan Tailor Shop. Order No: ${orderId}. Suits: ${suits}. Total: Rs. ${total}. Received: Rs. ${received}. Balance: Rs. ${remaining}. Delivery: ${delivery}. Thank you.`;
+
+  let p = String(phone).replace(/\D/g,"");
+
+  if(p.startsWith("0")){
+    p = "92" + p.slice(1);
+  }
+
+  window.open(
+    "https://wa.me/" + p + "?text=" + encodeURIComponent(msg),
+    "_blank"
+  );
+}
+
+/* =========================================
+   PENDING ORDERS
+========================================= */
+
+async function loadPending(){
+
+  document.getElementById("pendingList").innerHTML =
+    "Loading orders...";
+
+  try{
+
+    let list;
+
+    if(navigator.onLine && sessionToken){
+
+      list = await api("getPendingOrders");
+
+    }else{
+
+      list = localOrders()
+        .filter(o=>String(o.status) !== "Delivered")
+        .map(o=>{
+          const c = localCustomers().find(x=>x.id === o.customerId) || {};
+          return {
+            ...o,
+            name:c.name || "",
+            phone:c.phone || ""
+          };
+        });
+
+    }
+
+    showPendingList(list);
+
+  }catch(e){
+
+    showError(e);
+
+  }
+}
+
+function showPendingList(list){
+
+  if(!list.length){
+
+    document.getElementById("pendingList").innerHTML =
+      "No pending orders.";
+
+    document.getElementById("pendingDetails").innerHTML = "";
+
+    return;
+  }
+
+  document.getElementById("pendingList").innerHTML =
+    list.map(o=>`
+      <div class="order-chip ${selectedPendingId === o.id ? "selected" : ""}"
+        onclick="selectPendingOrder('${esc(o.id)}')">
+
+        <b>${esc(o.name)}</b>
+
+        <span class="chip-line">Order No: ${esc(o.id)}</span>
+        <span class="chip-line">Order Date: ${esc(o.orderDate || "")}</span>
+        <span class="chip-line">Delivery Date: ${esc(o.deliveryDate)}</span>
+        <span class="chip-status">${esc(o.status)}</span>
+        <span class="chip-balance">Balance: Rs. ${o.remaining}</span>
+
+      </div>
+    `).join("");
+
+  if(selectedPendingId && list.some(o=>o.id === selectedPendingId)){
+    selectPendingOrder(selectedPendingId);
+  }else{
+    document.getElementById("pendingDetails").innerHTML =
+      '<p class="muted">Select an order above to view details.</p>';
+  }
+}
+
+/* =========================================
+   ORDER DETAILS
+========================================= */
+
+async function selectPendingOrder(id){
+
+  selectedPendingId = id;
+
+  try{
+
+    let res;
+
+    if(navigator.onLine && sessionToken){
+
+      res = await api("getOrderDetails",{orderId:id});
+
+    }else{
+
+      res = localOrderDetails(id);
+
+    }
+
+    if(!res){
+      throw new Error("Order details are not available offline.");
+    }
+
+    showPendingDetails(res);
+
+  }catch(e){
+
+    showError(e);
+
+  }
+}
+
+function localOrderDetails(id){
+
+  if(!offlineData) return null;
+
+  const order = offlineData.orders.find(r=>r[0] === id);
+
+  if(!order) return null;
+
+  const customer = offlineData.customers.find(r=>r[0] === order[1]) || [];
+
+  const items = offlineData.orderItems
+    .filter(r=>r[1] === id)
+    .map(r=>{
+
+      let m = {};
+
+      try{
+        m = JSON.parse(r[6] || "{}");
+      }catch(e){}
+
+      return {
+        itemNo:r[3],
+        garmentType:r[5],
+        measurements:m
       };
 
-      const message = res.queued
-        ? '<b>Order saved on this device. It is waiting for internet sync.</b>'
-        : '<b>Order Saved Successfully</b>';
+    });
 
-      document.getElementById('saveMessage').innerHTML = `
-        <div class="result">
-          ${message}<br>
-          Order No: ${esc(lastSavedOrder.orderId)}<br>
-          Total: Rs. ${lastSavedOrder.total}<br>
-          Received: Rs. ${lastSavedOrder.received}<br>
-          Remaining: Rs. ${lastSavedOrder.remaining}
-          ${res.queued ? '' : `
-            <div class="actions">
-              <button class="btn green" onclick="sendSavedOrderWhatsApp()">WhatsApp Order Message</button>
-            </div>`}
-        </div>`;
-      if(!res.queued) loadPending();
-    })
-    .withFailureHandler(err=>{
-      btn.disabled = false;
-      btn.textContent = 'Save New Order';
-      showError(err);
-    })
-    .saveOrder(data);
-}
-
-function sendSavedOrderWhatsApp(){
-  if(!lastSavedOrder){
-    alert('Order details not found. Please save the order again.');
-    return;
-  }
-  const r = lastSavedOrder;
-  if(r.queued || r.orderId === 'WAITING-FOR-SYNC'){
-    alert('This order has not synced yet. WhatsApp message will be available after syncing.');
-    return;
-  }
-  if(!r.phone){
-    alert('Customer phone number is missing.');
-    return;
-  }
-  const p = String(r.phone).replace(/\D/g,'');
-  let number = p;
-  if(number.startsWith('0')) number = '92' + number.substring(1);
-  else if(number.length === 10 && number.startsWith('3')) number = '92' + number;
-  if(!number.startsWith('92') || number.length !== 12){
-    alert('Invalid mobile number: ' + r.phone);
-    return;
-  }
-  const message =
-    `Dear ${r.customerName}, your order has been received at KingsMan Tailor Shop.\n` +
-    `Order No: ${r.orderId}\nSuits: ${r.suits}\nTotal: Rs. ${r.total}\n` +
-    `Received: Rs. ${r.received}\nBalance: Rs. ${r.remaining}\n` +
-    `Delivery: ${r.deliveryDate}\nThank you.`;
-  const newTab = window.open('https://wa.me/' + number + '?text=' +
-    encodeURIComponent(message),'_blank');
-  if(!newTab) alert('WhatsApp popup blocked. Please allow pop-ups.');
-}
-
-function loadPending(){
-  document.getElementById('pendingList').innerHTML = 'Loading orders...';
-  google.script.run
-    .withSuccessHandler(list=>{
-      if(!list.length){
-        document.getElementById('pendingList').innerHTML = 'No pending orders.';
-        document.getElementById('pendingDetails').innerHTML = '';
-        return;
-      }
-      document.getElementById('pendingList').innerHTML = list.map(o=>`
-        <div class="order-chip ${selectedPendingId===o.id?'selected':''}"
-          onclick="selectPendingOrder('${esc(o.id)}')">
-          <b>${esc(o.name)}</b>
-          <span class="chip-line">Order No: ${esc(o.id)}</span>
-          <span class="chip-line">Order Date: ${esc(o.orderDate || '')}</span>
-          <span class="chip-line">Delivery Date: ${esc(o.deliveryDate)}</span>
-          <span class="chip-status">${esc(o.status)}</span>
-          <span class="chip-balance">Balance: Rs. ${o.remaining}</span>
-        </div>`).join('');
-      if(selectedPendingId && list.some(o=>o.id===selectedPendingId)){
-        selectPendingOrder(selectedPendingId);
-      }else{
-        document.getElementById('pendingDetails').innerHTML =
-          '<p class="muted">Select an order above to view its details and measurements.</p>';
-      }
-    })
-    .withFailureHandler(showError)
-    .getPendingOrders();
-}
-
-function selectPendingOrder(id){
-  selectedPendingId = id;
-  google.script.run
-    .withSuccessHandler(showPendingDetails)
-    .withFailureHandler(showError)
-    .getOrderDetails(id);
+  return {
+    order:{
+      id:order[0],
+      orderDate:formatDate(order[2]),
+      deliveryDate:formatDate(order[3]),
+      suits:Number(order[4]) || 0,
+      total:Number(order[5]) || 0,
+      received:Number(order[6]) || 0,
+      remaining:Number(order[7]) || 0,
+      status:order[8]
+    },
+    customer:{
+      name:customer[1] || "",
+      phone:String(customer[2] || "")
+    },
+    items:items
+  };
 }
 
 function measurementRows(m){
+
   const labels = [
-    ['qameez','قمیض'],['tera','تیرا'],['gala','گلا'],
-    ['collarBan','کالر / بین'],['lambai','لمبائی'],
-    ['chati','چھاتی'],['kamar','کمر'],['ghera','گھیرا'],
-    ['pockets','پاکٹس'],['shalwar','شلوار'],['paincha','پائنچہ']
+    ["qameez","قمیض"],
+    ["tera","تیرا"],
+    ["gala","گلا"],
+    ["collarBan","کالر / بین"],
+    ["lambai","لمبائی"],
+    ["chati","چھاتی"],
+    ["kamar","کمر"],
+    ["ghera","گھیرا"],
+    ["pockets","پاکٹس"],
+    ["shalwar","شلوار"],
+    ["paincha","پائنچہ"],
+    ["frontPocket","فرنٹ پاکٹ"],
+    ["shalwarPocket","شلوار پاکٹ"],
+    ["sidePocketQty","سائیڈ پاکٹ تعداد"],
+    ["collar","کالر"],
+    ["ban","بین"],
+    ["cuff","کف"],
+    ["plate","پلیٹ"],
+    ["detail","Detail"]
   ];
-  let html = labels.map(([key,label])=>`
-    <div class="detail-measure"><span>${label}</span><b>${esc(m[key] ?? '')}</b></div>
-  `).join('');
-  const options = [
-    ['frontPocket','فرنٹ پاکٹ'],['shalwarPocket','شلوار پاکٹ'],
-    ['sidePocketQty','سائیڈ پاکٹ تعداد'],['collar','کالر'],
-    ['ban','بین'],['cuff','کف'],['plate','پلیٹ']
-  ];
-  options.forEach(([key,label])=>{
-    const value = String(m[key] ?? '').trim();
-    if(key === 'sidePocketQty'){
-      if(value !== '' && Number(value) > 0){
-        html += `<div class="detail-measure"><span>${label}</span><b>${esc(value)}</b></div>`;
-      }
-    }else if(value === 'Yes'){
-      html += `<div class="detail-measure"><span>${label}</span><b>✓</b></div>`;
-    }
-  });
-  if(String(m.detail ?? '').trim() !== ''){
-    html += `<div class="detail-measure"><span>Detail</span><b>${esc(m.detail)}</b></div>`;
-  }
-  return html;
+
+  return `<div class="measurement-grid">` +
+    labels.map(([key,label])=>`
+      <div class="detail-measure">
+        <span>${label}</span>
+        <b>${esc(m[key] ?? "") || "—"}</b>
+      </div>
+    `).join("") +
+  `</div>`;
 }
 
 function showPendingDetails(res){
+
   const o = res.order;
   const c = res.customer;
+
   let html = `
     <div class="card">
+
       <h2>Order Details</h2>
+
       <b>Customer:</b> ${esc(c.name)}<br>
       <b>Mobile:</b> ${esc(c.phone)}<br>
       <b>Order No:</b> ${esc(o.id)}<br>
@@ -1707,195 +1872,447 @@ function showPendingDetails(res){
       <b>Received:</b> Rs. ${o.received}<br>
       <b>Balance:</b> Rs. ${o.remaining}<br>
       <b>Status:</b> ${esc(o.status)}
-    </div>`;
+
+    </div>
+  `;
+
   res.items.forEach((item,index)=>{
-    html += `<div class="measure-card"><h3>Suit ${index+1} — ${esc(item.garmentType)}</h3>
-      ${measurementRows(item.measurements)}</div>`;
+
+    html += `
+      <div class="measure-card pending-measure-card">
+
+        <h3>Suit ${index+1} — ${esc(item.garmentType)}</h3>
+
+        ${measurementRows(item.measurements)}
+
+      </div>
+    `;
+
   });
+
   html += `
     <div class="actions">
-      <button class="btn gold" onclick="setStatus('${esc(o.id)}','Ready')">Mark Ready</button>
-      <button class="btn green" onclick="setStatus('${esc(o.id)}','Delivered')">Delivered</button>
-      <button class="btn" onclick="takePayment('${esc(o.id)}')">Receive Payment</button>
-      <button class="btn" onclick="sendWhatsApp(
-        ${JSON.stringify(c.phone)},${JSON.stringify(o.id)},${JSON.stringify(c.name)},
-        ${o.suits},${o.total},${o.received},${o.remaining},
-        ${JSON.stringify(o.deliveryDate)},'ready')">WhatsApp Ready Message</button>
-    </div>`;
-  document.getElementById('pendingDetails').innerHTML = html;
+
+      <button class="btn gold"
+        onclick="setStatus('${esc(o.id)}','Ready')">
+        Mark Ready
+      </button>
+
+      <button class="btn green"
+        onclick="setStatus('${esc(o.id)}','Delivered')">
+        Delivered
+      </button>
+
+      <button class="btn"
+        onclick="takePayment('${esc(o.id)}')">
+        Receive Payment
+      </button>
+
+      <button class="btn"
+        onclick="sendWhatsApp(
+          ${JSON.stringify(c.phone)},
+          ${JSON.stringify(o.id)},
+          ${JSON.stringify(c.name)},
+          ${o.suits},
+          ${o.total},
+          ${o.received},
+          ${o.remaining},
+          ${JSON.stringify(o.deliveryDate)},
+          'ready'
+        )">
+        WhatsApp Ready Message
+      </button>
+
+    </div>
+  `;
+
+  document.getElementById("pendingDetails").innerHTML = html;
 }
 
-function setStatus(id,status){
-  google.script.run
-    .withSuccessHandler(res=>{
-      if(res.queued){
-        alert('Status change saved on this device. It will sync when internet returns.');
-      }else if(status === 'Ready'){
-        sendWhatsApp(res.phone,res.orderId,res.name,
-          res.suits,0,0,res.remaining,res.deliveryDate,'ready');
-      }
-      selectedPendingId = id;
-      loadPending();
-    })
-    .withFailureHandler(showError)
-    .changeOrderStatus(id,status);
+/* =========================================
+   CHANGE ORDER STATUS
+========================================= */
+
+async function setStatus(id,status){
+
+  if(!navigator.onLine){
+    alert("Internet is required to change order status.");
+    return;
+  }
+
+  if(!confirm("Change order status to " + status + "?")){
+    return;
+  }
+
+  try{
+
+    const res = await api("changeOrderStatus",{
+      orderId:id,
+      status:status
+    });
+
+    if(status === "Ready"){
+
+      sendWhatsApp(
+        res.phone,
+        res.orderId,
+        res.name,
+        res.suits,
+        0,
+        0,
+        res.remaining,
+        res.deliveryDate,
+        "ready"
+      );
+
+    }
+
+    selectedPendingId = id;
+
+    await downloadOfflineData();
+    await loadPending();
+
+  }catch(e){
+
+    showError(e);
+
+  }
 }
 
-function takePayment(id){
-  const amount = prompt('Payment received (Rs.):');
+/* =========================================
+   RECEIVE PAYMENT
+========================================= */
+
+async function takePayment(id){
+
+  if(!navigator.onLine){
+    alert("Internet is required to receive payment.");
+    return;
+  }
+
+  const amount = prompt("Payment received (Rs.):");
+
   if(amount === null) return;
-  google.script.run
-    .withSuccessHandler(res=>{
-      alert(res.queued
-        ? 'Payment saved on this device. It will sync when internet returns.'
-        : 'Payment saved. Remaining balance: Rs. ' + res.remaining);
-      selectedPendingId = id;
-      loadPending();
-    })
-    .withFailureHandler(showError)
-    .addPayment(id,amount,'');
+
+  const number = Number(amount);
+
+  if(!Number.isFinite(number) || number <= 0){
+    alert("Enter a valid payment amount.");
+    return;
+  }
+
+  try{
+
+    const requestId =
+      "PAY-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+
+    const res = await api("addPayment",{
+      orderId:id,
+      amount:number,
+      note:""
+    },requestId);
+
+    alert("Payment saved. Remaining balance: Rs. " + res.remaining);
+
+    selectedPendingId = id;
+
+    await downloadOfflineData();
+    await loadPending();
+
+  }catch(e){
+
+    showError(e);
+
+  }
 }
 
-function loadSummary(){
-  const f = document.getElementById('fromDate').value;
-  const t = document.getElementById('toDate').value;
+/* =========================================
+   SUMMARY
+========================================= */
+
+async function loadSummary(){
+
+  const f = document.getElementById("fromDate").value;
+  const t = document.getElementById("toDate").value;
+
   if(!f || !t){
-    alert('Select From and To dates.');
+    alert("Select From and To dates.");
     return;
   }
+
   if(f > t){
-    alert('From Date cannot be after To Date.');
+    alert("From Date cannot be after To Date.");
     return;
   }
-  document.getElementById('summaryResult').innerHTML =
+
+  if(!navigator.onLine){
+    alert("Internet is required to load the latest summary.");
+    return;
+  }
+
+  document.getElementById("summaryResult").innerHTML =
     '<p class="muted">Loading summary...</p>';
 
-  google.script.run
-    .withSuccessHandler(s=>{
-      currentArrears = s.arrears || [];
-      const searchBox = document.getElementById('arrearsSearch');
-      if(searchBox) searchBox.value = '';
+  try{
 
-      document.getElementById('summaryResult').innerHTML = `
-        <h3>Business Overview</h3>
-        <div class="statgrid">
-          <div class="stat"><span>Orders Booked</span><b>${s.orderCount}</b></div>
-          <div class="stat"><span>Orders Delivered</span><b>${s.deliveredOrders}</b></div>
-          <div class="stat"><span>Total Value</span><b>Rs. ${s.orderValue}</b></div>
-          <div class="stat"><span>Payment Received</span><b>Rs. ${s.receivedInPeriod}</b></div>
+    const s = await api("getSummary",{
+      fromDate:f,
+      toDate:t
+    });
+
+    currentArrears = s.arrears || [];
+
+    document.getElementById("arrearsSearch").value = "";
+
+    document.getElementById("summaryResult").innerHTML = `
+
+      <h3>Business Overview</h3>
+
+      <div class="statgrid">
+
+        <div class="stat">
+          <span>Orders Booked</span>
+          <b>${s.orderCount}</b>
         </div>
-        <div class="arrears-section">
-          <h3>Delivered Orders — Payment Arrears</h3>
-          <div class="stat">
-            <span>Total Outstanding from Delivered Orders</span>
-            <b>Rs. ${s.arrearsTotal || 0}</b>
-          </div>
-          <div id="arrearsList"></div>
-        </div>`;
-      filterArrears();
-    })
-    .withFailureHandler(showError)
-    .getSummary(f,t);
+
+        <div class="stat">
+          <span>Orders Delivered</span>
+          <b>${s.deliveredOrders}</b>
+        </div>
+
+        <div class="stat">
+          <span>Total Value</span>
+          <b>Rs. ${s.orderValue}</b>
+        </div>
+
+        <div class="stat">
+          <span>Payment Received</span>
+          <b>Rs. ${s.receivedInPeriod}</b>
+        </div>
+
+      </div>
+
+      <div class="arrears-section">
+
+        <h3>Delivered Orders — Payment Arrears</h3>
+
+        <div class="stat">
+          <span>Total Outstanding from Delivered Orders</span>
+          <b>Rs. ${s.arrearsTotal || 0}</b>
+        </div>
+
+        <div id="arrearsList"></div>
+
+      </div>
+    `;
+
+    filterArrears();
+
+  }catch(e){
+
+    showError(e);
+
+  }
 }
+
+/* =========================================
+   ARREARS SEARCH
+========================================= */
 
 function filterArrears(){
-  const box = document.getElementById('arrearsSearch');
-  const list = document.getElementById('arrearsList');
+
+  const box = document.getElementById("arrearsSearch");
+  const list = document.getElementById("arrearsList");
+
   if(!list) return;
-  const query = String(box ? box.value : '').trim().toLowerCase();
-  const digits = query.replace(/\D/g,'');
+
+  const query = String(box ? box.value : "").trim().toLowerCase();
+  const digits = query.replace(/\D/g,"");
+
   const filtered = currentArrears.filter(a=>{
-    const name = String(a.name || '').toLowerCase();
-    const phone = String(a.phone || '').toLowerCase();
-    const phoneDigits = phone.replace(/\D/g,'');
-    return !query || name.includes(query) || phone.includes(query) ||
+
+    const name = String(a.name || "").toLowerCase();
+    const phone = String(a.phone || "").toLowerCase();
+    const phoneDigits = phone.replace(/\D/g,"");
+
+    return !query ||
+      name.includes(query) ||
+      phone.includes(query) ||
       (digits && phoneDigits.includes(digits));
+
   });
+
   if(!filtered.length){
-    list.innerHTML = '<p class="muted">No delivered order with pending payment found.</p>';
+
+    list.innerHTML =
+      '<p class="muted">No delivered order with pending payment found.</p>';
+
     return;
   }
+
   list.innerHTML = filtered.map((a,index)=>`
+
     <div class="arrears-card">
+
       <b>${esc(a.name)}</b>
-      <div class="arrears-row"><span>Contact Number</span><strong>${esc(a.phone)}</strong></div>
-      <div class="arrears-row"><span>Order Number</span><strong>${esc(a.orderId)}</strong></div>
-      <div class="arrears-row"><span>Order Date</span><strong>${esc(a.orderDate)}</strong></div>
-      <div class="arrears-row"><span>Collection Date</span><strong>${esc(a.collectionDate)}</strong></div>
-      <div class="arrears-amount">Pending Payment: Rs. ${a.pending}</div>
-      <div class="arrears-payment">
-        <div class="field">
-          <label for="arrearsPay${index}">Payment Received (Rs.)</label>
-          <input id="arrearsPay${index}" type="number" min="1" max="${a.pending}" step="0.01" inputmode="decimal" placeholder="Enter amount">
-        </div>
-        <button class="btn green" onclick="receiveArrearsPayment('${esc(a.orderId)}','arrearsPay${index}')">Receive Payment</button>
+
+      <div class="arrears-row">
+        <span>Contact Number</span>
+        <strong>${esc(a.phone)}</strong>
       </div>
-    </div>`).join('');
+
+      <div class="arrears-row">
+        <span>Order Number</span>
+        <strong>${esc(a.orderId)}</strong>
+      </div>
+
+      <div class="arrears-row">
+        <span>Order Date</span>
+        <strong>${esc(a.orderDate)}</strong>
+      </div>
+
+      <div class="arrears-row">
+        <span>Collection Date</span>
+        <strong>${esc(a.collectionDate)}</strong>
+      </div>
+
+      <div class="arrears-amount">
+        Pending Payment: Rs. ${a.pending}
+      </div>
+
+      <div class="arrears-payment">
+
+        <div class="field">
+          <label>Payment Received (Rs.)</label>
+
+          <input
+            id="arrearsPay${index}"
+            type="number"
+            min="1"
+            max="${a.pending}"
+            step="0.01"
+            inputmode="decimal"
+            placeholder="Enter amount">
+        </div>
+
+        <button
+          class="btn green"
+          onclick="receiveArrearsPayment('${esc(a.orderId)}','arrearsPay${index}')">
+          Receive Payment
+        </button>
+
+      </div>
+
+    </div>
+
+  `).join("");
 }
 
-function receiveArrearsPayment(orderId,inputId){
+/* =========================================
+   ARREARS PAYMENT
+========================================= */
+
+async function receiveArrearsPayment(orderId,inputId){
+
+  if(!navigator.onLine){
+    alert("Internet is required to receive payment.");
+    return;
+  }
+
   const input = document.getElementById(inputId);
   const amount = Number(input ? input.value : 0);
+
   if(!Number.isFinite(amount) || amount <= 0){
-    alert('Please enter a valid payment amount.');
+    alert("Please enter a valid payment amount.");
     return;
   }
+
   const record = currentArrears.find(a=>a.orderId === orderId);
-  if(!record){
-    alert('Payment record not found. Please load Summary again.');
+
+  if(record && amount > Number(record.pending)){
+    alert("Payment cannot exceed pending balance.");
     return;
   }
-  if(amount > Number(record.pending)){
-    alert('Payment cannot be greater than pending balance Rs. ' + record.pending);
+
+  try{
+
+    const requestId =
+      "PAY-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+
+    const res = await api("addPayment",{
+      orderId:orderId,
+      amount:amount,
+      note:"Delivered order arrears payment"
+    },requestId);
+
+    alert("Payment saved. Remaining balance: Rs. " + res.remaining);
+
+    await downloadOfflineData();
+    await loadSummary();
+
+  }catch(e){
+
+    showError(e);
+
+  }
+}
+
+/* =========================================
+   CHANGE PIN
+========================================= */
+
+async function changePin(){
+
+  const oldPin = document.getElementById("oldPin").value.trim();
+  const newPin = document.getElementById("newPin").value.trim();
+
+  if(!/^\d{6}$/.test(oldPin) || !/^\d{6}$/.test(newPin)){
+    showMessage(
+      "pinChangeMessage",
+      "Both PINs must contain exactly 6 digits.",
+      "error"
+    );
     return;
   }
-  google.script.run
-    .withSuccessHandler(res=>{
-      alert(res.queued
-        ? 'Payment saved on this device. It will sync when internet returns.'
-        : 'Payment saved successfully. Remaining balance: Rs. ' + res.remaining +
-          '. Press Show Summary to refresh the list.');
-      if(input) input.value = '';
-    })
-    .withFailureHandler(showError)
-    .addPayment(orderId,amount,'Payment received from Summary');
-}
 
-function showError(e){
-  alert(e && e.message ? e.message : e);
-}
+  try{
 
-/* WhatsApp helper retained for your existing HTML. */
-function sendWhatsApp(phone,orderId,name,suits,total,received,remaining,deliveryDate,type){
-  const p = String(phone || '').replace(/\D/g,'');
-  let number = p;
-  if(number.startsWith('0')) number = '92' + number.substring(1);
-  else if(number.length === 10 && number.startsWith('3')) number = '92' + number;
-  if(!number.startsWith('92') || number.length !== 12){
-    alert('Invalid mobile number: ' + phone);
-    return;
+    const result = await api("changePin",{
+      oldPin:oldPin,
+      newPin:newPin
+    });
+
+    showMessage(
+      "pinChangeMessage",
+      result.message || "PIN changed successfully."
+    );
+
+    document.getElementById("oldPin").value = "";
+    document.getElementById("newPin").value = "";
+
+  }catch(e){
+
+    showMessage("pinChangeMessage",e.message,"error");
+
   }
-  const message =
-    `Dear ${name}, your order at KingsMan Tailor Shop is ${type === 'ready' ? 'ready' : 'updated'}.\n` +
-    `Order No: ${orderId}\nSuits: ${suits}\nDelivery: ${deliveryDate}\n` +
-    `Balance: Rs. ${remaining}\nThank you.`;
-  window.open('https://wa.me/' + number + '?text=' +
-    encodeURIComponent(message),'_blank');
 }
 
-/* Start offline database and automatic syncing. */
-openDB().then(()=>{
-  updateSyncStatus();
-  initPinAuth();
-}).catch(showError);
+/* =========================================
+   START APPLICATION
+========================================= */
+
+document.addEventListener("DOMContentLoaded",()=>{
+
+  document.getElementById("pinInput")
+    .addEventListener("keydown",e=>{
+      if(e.key === "Enter") handlePin();
+    });
+
+  initApp();
+
+});
+
 </script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.error("Service Worker:", error));
-  });
-}
-</script>
+
 </body>
 </html>
