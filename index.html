@@ -1185,11 +1185,12 @@ function localSearch(query){
    CUSTOMER SEARCH
 ========================================= */
 
+
 function searchNow(){
 
   clearTimeout(searchTimer);
 
-  searchTimer = setTimeout(async()=>{
+  searchTimer = setTimeout(()=>{
 
     const q = document.getElementById("searchBox").value.trim();
 
@@ -1199,23 +1200,17 @@ function searchNow(){
       return;
     }
 
-    try{
-
-      let result;
-
-      if(navigator.onLine && sessionToken){
-        result = await api("searchCustomer",{query:q});
-      }else{
-        result = localSearch(q);
-      }
-
-      showSearchResults(result);
-
-    }catch(e){
-      showError(e);
+    if(!offlineData){
+      document.getElementById("searchResults").innerHTML =
+        '<span class="muted">Please download offline data first.</span>';
+      return;
     }
 
-  },350);
+    const result = localSearch(q);
+
+    showSearchResults(result);
+
+  },100);
 }
 
 function showSearchResults(res){
