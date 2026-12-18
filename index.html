@@ -239,12 +239,14 @@ button:disabled{
   font-weight:bold;
   color:#a52a2a;
 }
+
 .measurement-grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:8px;
   margin-top:12px;
 }
+
 .detail-measure{
   display:flex;
   flex-direction:column;
@@ -258,6 +260,7 @@ button:disabled{
   border-radius:10px;
   background:#fffaf0;
 }
+
 .detail-measure span{
   direction:rtl;
   text-align:center;
@@ -265,6 +268,7 @@ button:disabled{
   font-size:14px;
   overflow-wrap:anywhere;
 }
+
 .detail-measure b{
   width:100%;
   min-width:0;
@@ -275,6 +279,7 @@ button:disabled{
   font-size:14px;
   overflow-wrap:anywhere;
 }
+
 .pending-measure-card{
   border:1px solid #d9c28d;
   border-radius:14px;
@@ -391,12 +396,20 @@ button:disabled{
 
     <div class="field">
       <label>Six Digit PIN</label>
-      <input id="pinInput" type="password" inputmode="numeric"
-        maxlength="6" placeholder="Enter 6 digit PIN" autocomplete="off">
+      <input
+        id="pinInput"
+        type="password"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="Enter 6 digit PIN"
+        autocomplete="off">
     </div>
 
-    <button class="btn gold" id="loginButton"
-      style="width:100%" onclick="handlePin()">
+    <button
+      class="btn gold"
+      id="loginButton"
+      style="width:100%"
+      onclick="handlePin()">
       Login
     </button>
 
@@ -468,7 +481,9 @@ button:disabled{
 <div id="items"></div>
 
 <div class="actions">
-  <button class="btn gold" onclick="addItem()">+ Add Another Suit</button>
+  <button class="btn gold" onclick="addItem()">
+    + Add Another Suit
+  </button>
 </div>
 
 <h3>Payment Details</h3>
@@ -540,7 +555,9 @@ button:disabled{
 
   <div class="field">
     <label>Search by Customer Name or Contact Number</label>
-    <input id="arrearsSearch" type="search"
+    <input
+      id="arrearsSearch"
+      type="search"
       placeholder="Enter customer name or mobile number"
       oninput="filterArrears()">
   </div>
@@ -659,6 +676,7 @@ function esc(s){
 function showMessage(id,message,type="success"){
   const el = document.getElementById(id);
   if(!el) return;
+
   el.innerHTML =
     `<div class="message ${type}">${esc(message)}</div>`;
 }
@@ -666,6 +684,7 @@ function showMessage(id,message,type="success"){
 function showError(err){
   const message =
     err?.message || err?.error || String(err);
+
   alert(message);
 }
 
@@ -716,7 +735,9 @@ function openDB(){
       resolve(db);
     };
 
-    request.onerror = () => reject(request.error);
+    request.onerror = () => {
+      reject(request.error);
+    };
 
     request.onblocked = () => {
       reject(new Error("Database upgrade blocked. Close other KingsMan tabs and reload."));
@@ -769,9 +790,13 @@ async function dbGet(key){
       resolve(request.result ? request.result.value : null);
     };
 
-    request.onerror = () => reject(request.error);
+    request.onerror = () => {
+      reject(request.error);
+    };
 
-    tx.oncomplete = () => db.close();
+    tx.oncomplete = () => {
+      db.close();
+    };
 
     tx.onabort = () => {
       db.close();
@@ -780,7 +805,6 @@ async function dbGet(key){
 
   });
 }
-
 /* =========================================
    API CONNECTION
 ========================================= */
@@ -797,11 +821,15 @@ async function api(action,data={},requestId=""){
     sessionToken:sessionToken
   };
 
-  if(requestId) body.requestId = requestId;
+  if(requestId){
+    body.requestId = requestId;
+  }
 
   const response = await fetch(API_URL,{
     method:"POST",
-    headers:{"Content-Type":"application/json"},
+    headers:{
+      "Content-Type":"application/json"
+    },
     body:JSON.stringify(body)
   });
 
@@ -833,8 +861,13 @@ async function publicApi(action,data={}){
 
   const response = await fetch(API_URL,{
     method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({action:action,data:data})
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+      action:action,
+      data:data
+    })
   });
 
   if(!response.ok){
@@ -865,7 +898,9 @@ async function initApp(){
 
   try{
     const savedSession = await dbGet("sessionToken");
-    if(savedSession) sessionToken = savedSession;
+    if(savedSession){
+      sessionToken = savedSession;
+    }
   }catch(e){}
 
   try{
@@ -959,6 +994,7 @@ async function logout(){
 
   sessionToken = "";
   await dbPut("sessionToken","");
+
   showLogin();
 }
 
@@ -1016,7 +1052,11 @@ function showTab(id,btn){
 async function downloadOfflineData(){
 
   if(!navigator.onLine){
-    showMessage("downloadMessage","Internet is required to download latest data.","error");
+    showMessage(
+      "downloadMessage",
+      "Internet is required to download latest data.",
+      "error"
+    );
     return;
   }
 
@@ -1032,7 +1072,10 @@ async function downloadOfflineData(){
 
     updateOfflineInfo();
 
-    showMessage("downloadMessage","Offline data downloaded successfully.");
+    showMessage(
+      "downloadMessage",
+      "Offline data downloaded successfully."
+    );
 
   }catch(e){
 
@@ -1152,6 +1195,7 @@ function localSearch(query){
    CUSTOMER SEARCH
 ========================================= */
 
+
 function searchNow(){
 
   clearTimeout(searchTimer);
@@ -1196,7 +1240,7 @@ function showSearchResults(res){
         ${esc(c.phone)}
         <div class="actions">
           <button class="btn gold"
-            onclick="selectCustomer(${JSON.stringify(String(c.id))})">
+            onclick="selectCustomer('${esc(c.id)}')">
             Select Customer
           </button>
         </div>
@@ -1223,9 +1267,15 @@ async function selectCustomer(id){
     let res;
 
     if(navigator.onLine && sessionToken){
-      res = await api("getCustomerHistory",{customerId:id});
+
+      res = await api("getCustomerHistory",{
+        customerId:id
+      });
+
     }else{
+
       res = localCustomerHistory(id);
+
     }
 
     if(!res){
@@ -1252,7 +1302,9 @@ async function selectCustomer(id){
       ).join("<br>") + "</p>";
 
     }else{
+
       html += "<p>No previous orders.</p>";
+
     }
 
     if(latest){
@@ -1265,7 +1317,9 @@ async function selectCustomer(id){
       `;
 
     }else{
+
       html += "<p>No previous measurements found.</p>";
+
     }
 
     html += "</div>";
@@ -1313,7 +1367,8 @@ function localCustomerHistory(id){
       }
     })).reverse();
 
-  const orders = localOrders().filter(o=>o.customerId === id);
+  const orders = localOrders()
+    .filter(o=>o.customerId === id);
 
   return {
     customer:customer,
@@ -1368,7 +1423,8 @@ function addItem(prefill={}){
   const measurementHTML = fields.map(f=>`
     <div class="measure-field">
       <label>${f[1]}</label>
-      <input data-field="${f[0]}"
+      <input
+        data-field="${f[0]}"
         value="${esc(prefill[f[0]] || "")}"
         inputmode="decimal">
     </div>
@@ -1409,7 +1465,10 @@ function addItem(prefill={}){
 
       <div class="option-item side-count">
         <label>سائیڈ پاکٹ تعداد</label>
-        <input type="number" min="0" step="1"
+        <input
+          type="number"
+          min="0"
+          step="1"
           data-field="sidePocketQty"
           value="${esc(prefill.sidePocketQty ?? "")}">
       </div>
@@ -1450,7 +1509,9 @@ function addItem(prefill={}){
 
     <div class="measure-field">
       <label>Detail</label>
-      <input type="text" data-field="detail"
+      <input
+        type="text"
+        data-field="detail"
         value="${esc(prefill.detail ?? "")}"
         placeholder="Enter additional details">
     </div>
@@ -1466,8 +1527,11 @@ function addItem(prefill={}){
 }
 
 function removeItem(id){
+
   const box = document.getElementById("item"+id);
+
   if(box) box.remove();
+
 }
 
 function collectItems(){
@@ -1551,24 +1615,22 @@ async function saveNewOrder(){
         Remaining: Rs. ${res.remaining}
 
         <div class="actions">
-          <button class="btn green" onclick="sendWhatsAppFromSavedOrder()">
+          <button class="btn green" onclick="sendWhatsApp(
+            ${JSON.stringify(res.phone)},
+            ${JSON.stringify(res.orderId)},
+            ${JSON.stringify(res.customerName)},
+            ${res.suits},
+            ${res.total},
+            ${res.received},
+            ${res.remaining},
+            ${JSON.stringify(res.deliveryDate)},
+            'order'
+          )">
             WhatsApp Order Message
           </button>
         </div>
       </div>
     `;
-
-    // WhatsApp button reads its information from this saved order data.
-    window.kingsManLastSavedOrder = {
-      phone: res.phone || data.phone,
-      orderId: res.orderId,
-      name: res.customerName || data.name,
-      suits: res.suits || data.items.length,
-      total: res.total,
-      received: res.received,
-      remaining: res.remaining,
-      delivery: res.deliveryDate || data.deliveryDate
-    };
 
     document.getElementById("customerName").value = "";
     document.getElementById("customerPhone").value = "";
@@ -1609,91 +1671,28 @@ function sendWhatsApp(
     return;
   }
 
-  let p = String(phone).replace(/\D/g,"");
+  const msg = type === "ready"
 
-  if(p.startsWith("0092")){
-    p = p.slice(2);
-  }
+    ? `Dear ${name}, your order ${orderId} is READY at KingsMan Tailor Shop. Remaining payment: Rs. ${remaining}. Please collect your order. Thank you.`
+
+    : `Dear ${name}, your order has been received at KingsMan Tailor Shop. Order No: ${orderId}. Suits: ${suits}. Total: Rs. ${total}. Received: Rs. ${received}. Balance: Rs. ${remaining}. Delivery: ${delivery}. Thank you.`;
+
+  let p = String(phone).replace(/\D/g,"");
 
   if(p.startsWith("0")){
     p = "92" + p.slice(1);
-  }else if(p.length === 10 && p.startsWith("3")){
-    p = "92" + p;
   }
 
-  if(!/^923\d{9}$/.test(p)){
-    alert("Invalid mobile number. Enter 03XXXXXXXXX format.");
-    return;
-  }
-
-  let msg;
-
-  if(type === "ready"){
-    msg =
-      `Dear ${name}, your order ${orderId} is READY at KingsMan Tailor Shop. Remaining payment: Rs. ${remaining}. Please collect your order. Thank you.`;
-  }else{
-    msg =
-      `Dear ${name}, your order has been received at KingsMan Tailor Shop. Order No: ${orderId}. Suits: ${suits}. Total: Rs. ${total}. Received: Rs. ${received}. Balance: Rs. ${remaining}. Delivery: ${delivery}. Thank you.`;
-  }
-
-  const url =
-    "https://wa.me/" + p + "?text=" + encodeURIComponent(msg);
-
-  // Open directly from the user's button click.
-  const newTab = window.open(url,"_blank");
-
-  if(!newTab){
-    alert("Popup blocked. Allow popups for KingsMan website and try again.");
-  }
-}
-
-function sendWhatsAppFromSavedOrder(){
-
-  const d = window.kingsManLastSavedOrder;
-
-  if(!d){
-    alert("Order WhatsApp information not found.");
-    return;
-  }
-
-  sendWhatsApp(
-    d.phone,
-    d.orderId,
-    d.name,
-    d.suits,
-    d.total,
-    d.received,
-    d.remaining,
-    d.delivery,
-    "order"
-  );
-}
-
-function sendWhatsAppFromPendingOrder(){
-
-  const d = window.kingsManPendingOrder;
-
-  if(!d){
-    alert("Order WhatsApp information not found.");
-    return;
-  }
-
-  sendWhatsApp(
-    d.phone,
-    d.orderId,
-    d.name,
-    d.suits,
-    d.total,
-    d.received,
-    d.remaining,
-    d.delivery,
-    "ready"
+  window.open(
+    "https://wa.me/" + p + "?text=" + encodeURIComponent(msg),
+    "_blank"
   );
 }
 
 /* =========================================
    PENDING ORDERS
 ========================================= */
+
 
 function loadPending(){
 
@@ -1735,7 +1734,7 @@ function showPendingList(list){
   document.getElementById("pendingList").innerHTML =
     list.map(o=>`
       <div class="order-chip ${selectedPendingId === o.id ? "selected" : ""}"
-        onclick="selectPendingOrder(${JSON.stringify(String(o.id))})">
+        onclick="selectPendingOrder('${esc(o.id)}')">
 
         <b>${esc(o.name)}</b>
 
@@ -1774,7 +1773,6 @@ function selectPendingOrder(id){
 
   showPendingDetails(res);
 }
-
 function localOrderDetails(id){
 
   if(!offlineData) return null;
@@ -1826,6 +1824,7 @@ function localOrderDetails(id){
   };
 }
 
+
 function measurementRows(m){
 
   const labels = [
@@ -1854,6 +1853,7 @@ function measurementRows(m){
 
     const value = m ? m[key] : "";
 
+    // خالی یا unchecked values نہ دکھائیں
     if(
       value === null ||
       value === undefined ||
@@ -1877,22 +1877,11 @@ function measurementRows(m){
   return `<div class="measurement-grid">${rows}</div>`;
 }
 
+
 function showPendingDetails(res){
 
   const o = res.order;
   const c = res.customer;
-
-  // Store the selected order's WhatsApp details.
-  window.kingsManPendingOrder = {
-    phone: c.phone,
-    orderId: o.id,
-    name: c.name,
-    suits: o.suits,
-    total: o.total,
-    received: o.received,
-    remaining: o.remaining,
-    delivery: o.deliveryDate
-  };
 
   let html = `
     <div class="card">
@@ -1917,8 +1906,11 @@ function showPendingDetails(res){
 
     html += `
       <div class="measure-card pending-measure-card">
+
         <h3>Suit ${index+1} — ${esc(item.garmentType)}</h3>
+
         ${measurementRows(item.measurements)}
+
       </div>
     `;
 
@@ -1928,22 +1920,32 @@ function showPendingDetails(res){
     <div class="actions">
 
       <button class="btn gold"
-        onclick="setStatus(${JSON.stringify(String(o.id))},'Ready')">
+        onclick="setStatus('${esc(o.id)}','Ready')">
         Mark Ready
       </button>
 
       <button class="btn green"
-        onclick="setStatus(${JSON.stringify(String(o.id))},'Delivered')">
+        onclick="setStatus('${esc(o.id)}','Delivered')">
         Delivered
       </button>
 
       <button class="btn"
-        onclick="takePayment(${JSON.stringify(String(o.id))})">
+        onclick="takePayment('${esc(o.id)}')">
         Receive Payment
       </button>
 
       <button class="btn"
-        onclick="sendWhatsAppFromPendingOrder()">
+        onclick="sendWhatsApp(
+          ${JSON.stringify(c.phone)},
+          ${JSON.stringify(o.id)},
+          ${JSON.stringify(c.name)},
+          ${o.suits},
+          ${o.total},
+          ${o.received},
+          ${o.remaining},
+          ${JSON.stringify(o.deliveryDate)},
+          'ready'
+        )">
         WhatsApp Ready Message
       </button>
 
@@ -1970,10 +1972,26 @@ async function setStatus(id,status){
 
   try{
 
-    await api("changeOrderStatus",{
+    const res = await api("changeOrderStatus",{
       orderId:id,
       status:status
     });
+
+    if(status === "Ready"){
+
+      sendWhatsApp(
+        res.phone,
+        res.orderId,
+        res.name,
+        res.suits,
+        0,
+        0,
+        res.remaining,
+        res.deliveryDate,
+        "ready"
+      );
+
+    }
 
     selectedPendingId = id;
 
@@ -2203,8 +2221,9 @@ function filterArrears(){
             placeholder="Enter amount">
         </div>
 
-        <button class="btn green"
-          onclick="receiveArrearsPayment(${JSON.stringify(String(a.orderId))},'arrearsPay${index}')">
+        <button
+          class="btn green"
+          onclick="receiveArrearsPayment('${esc(a.orderId)}','arrearsPay${index}')">
           Receive Payment
         </button>
 
