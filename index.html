@@ -1749,50 +1749,37 @@ function showPendingList(list){
    ORDER DETAILS
 ========================================= */
 
-async function selectPendingOrder(id){
+function selectPendingOrder(id){
 
   selectedPendingId = id;
 
-  try{
+  const res = localOrderDetails(id);
 
-    let res;
-
-    if(navigator.onLine && sessionToken){
-
-      res = await api("getOrderDetails",{orderId:id});
-
-    }else{
-
-      res = localOrderDetails(id);
-
-    }
-
-    if(!res){
-      throw new Error("Order details are not available offline.");
-    }
-
-    showPendingDetails(res);
-
-  }catch(e){
-
-    showError(e);
-
+  if(!res){
+    document.getElementById("pendingDetails").innerHTML =
+      '<p class="muted">Order details not found. Please download latest offline data.</p>';
+    return;
   }
-}
 
+  showPendingDetails(res);
+}
 function localOrderDetails(id){
 
   if(!offlineData) return null;
 
-  const order = offlineData.orders.find(r=>r[0] === id);
+  const order = offlineData.orders.find(
+    r => String(r[0]) === String(id)
+  );
 
   if(!order) return null;
 
-  const customer = offlineData.customers.find(r=>r[0] === order[1]) || [];
+  const customer = offlineData.customers.find(
+    r => String(r[0]) === String(order[1])
+  ) || [];
 
   const items = offlineData.orderItems
-    .filter(r=>r[1] === id)
-    .map(r=>{
+    .filter(r => String(r[1]) === String(id))
+    .map(r => {
 
       let m = {};
 
