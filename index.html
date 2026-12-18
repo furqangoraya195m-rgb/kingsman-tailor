@@ -239,37 +239,47 @@ button:disabled{
   font-weight:bold;
   color:#a52a2a;
 }
+
 .measurement-grid{
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:9px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
   margin-top:12px;
 }
+
 .detail-measure{
   display:flex;
+  flex-direction:column;
   align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  min-height:58px;
-  padding:10px 12px;
+  justify-content:center;
+  gap:7px;
+  min-width:0;
+  min-height:65px;
+  padding:9px 5px;
   border:1px solid #eadfca;
   border-radius:10px;
   background:#fffaf0;
 }
+
 .detail-measure span{
   direction:rtl;
-  text-align:right;
-  font-weight:bold;
-  flex:1;
-}
-.detail-measure b{
-  min-width:64px;
-  padding:7px;
-  border-radius:8px;
-  background:#f4e6c3;
   text-align:center;
+  font-weight:bold;
+  font-size:14px;
   overflow-wrap:anywhere;
 }
+
+.detail-measure b{
+  width:100%;
+  min-width:0;
+  padding:6px 3px;
+  border-radius:7px;
+  background:#f4e6c3;
+  text-align:center;
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+
 .pending-measure-card{
   border:1px solid #d9c28d;
   border-radius:14px;
@@ -1814,6 +1824,7 @@ function localOrderDetails(id){
   };
 }
 
+
 function measurementRows(m){
 
   const labels = [
@@ -1838,15 +1849,34 @@ function measurementRows(m){
     ["detail","Detail"]
   ];
 
-  return `<div class="measurement-grid">` +
-    labels.map(([key,label])=>`
+  const rows = labels.map(([key,label])=>{
+
+    const value = m ? m[key] : "";
+
+    // خالی یا unchecked values نہ دکھائیں
+    if(
+      value === null ||
+      value === undefined ||
+      String(value).trim() === "" ||
+      ["no","false"].includes(String(value).trim().toLowerCase())
+    ){
+      return "";
+    }
+
+    return `
       <div class="detail-measure">
         <span>${label}</span>
-        <b>${esc(m[key] ?? "") || "—"}</b>
+        <b>${esc(value)}</b>
       </div>
-    `).join("") +
-  `</div>`;
+    `;
+
+  }).filter(Boolean).join("");
+
+  if(!rows) return "";
+
+  return `<div class="measurement-grid">${rows}</div>`;
 }
+
 
 function showPendingDetails(res){
 
