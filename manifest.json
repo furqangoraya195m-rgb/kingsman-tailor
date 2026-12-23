@@ -1,9 +1,9 @@
 
 {
   "id": "./",
-  "name": "KingsMan Tailor Management System",
-  "short_name": "KingsMan",
-  "description": "KingsMan Tailor Shop Management System",
+  "name": "Inventory Management System",
+  "short_name": "Inventory",
+  "description": "Inventory and Stock Management System",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
